@@ -1,0 +1,75 @@
+{
+ "server_info": {
+  "hasUtxoIndex": true,
+  "isSynced": true,
+  "networkId": "testnet-10",
+  "rpcApiRevision": 0,
+  "rpcApiVersion": 1,
+  "serverVersion": "2.0.1",
+  "virtualDaaScore": 606526007
+ },
+ "policy": "sha256 2-of-3, LMS h=5, redeem 29277 B",
+ "vault_address": "kaspatest:pzurt9nlw42pygz96jj65mazanvjyv75w0vakl6wg3tshpz4q2r9wkp2l6v95",
+ "funding_txid": "b6ed022a2dd5cf853b392c46f2f2ca7dcf2449fa27e60d9589973ebbae4e3b2b",
+ "vault_utxo": {
+  "outpoint": "b6ed022a2dd5cf853b392c46f2f2ca7dcf2449fa27e60d9589973ebbae4e3b2b:0",
+  "amount": 300000000,
+  "block_daa_score": 606526025
+ },
+ "spend_shape": {
+  "unlock_bytes": 34105,
+  "redeem_bytes": 29277,
+  "model_script_units": 303884,
+  "compute_budget": 30,
+  "masses": {
+   "size": 34357,
+   "compute": 38077,
+   "transient": 137428,
+   "storage": 11863,
+   "normalized": 68714
+  },
+  "fee_sompi": 7559000,
+  "min_relay_fee_sompi": 6871400,
+  "outputs_sompi": [
+   192441000,
+   100000000
+  ]
+ },
+ "tampered_wrong_digit": {
+  "accepted": false,
+  "node_response": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 2fd7f292b959536ba1ae0f24c0d5e1d7aeef58b55b858e1316e7fe2caf4cd8c3: failed to verify the signature script: script ran, but verification failed', 'data': None}"
+ },
+ "tampered_output": {
+  "accepted": false,
+  "node_response": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 5dfcbe74d78035c466b3c440f3e915a2e6d699724387eb9869b24037b0d0a0a0: failed to verify the signature script: script ran, but verification failed', 'data': None}"
+ },
+ "valid_spend": {
+  "accepted": true,
+  "node_response": "2fd7f292b959536ba1ae0f24c0d5e1d7aeef58b55b858e1316e7fe2caf4cd8c3"
+ },
+ "mempool_entry": {
+  "fee": 7559000,
+  "isOrphan": null,
+  "mass": 11863,
+  "verboseData": {
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "blockTime": 0,
+   "computeMass": 38077,
+   "hash": "79066c9bdd509132ab52268026da4581c2c01420a2aa43dac73462c6458ec022",
+   "transactionId": "2fd7f292b959536ba1ae0f24c0d5e1d7aeef58b55b858e1316e7fe2caf4cd8c3"
+  }
+ },
+ "spend_outputs_in_utxo_set": [
+  {
+   "index": 0,
+   "amount": 192441000,
+   "block_daa_score": 606526043
+  },
+  {
+   "index": 1,
+   "amount": 100000000,
+   "block_daa_score": 606526043
+  }
+ ],
+ "vault_utxos_after": 0
+}

@@ -1,0 +1,21 @@
+# PQ_WALLET_GUEST_V2_ID: v2 tiered K-of-N spend guest, policy version 3
+# Rebuilt 2026-10-30 for WC-RT-66, 67, 71 and 73 (docs/STAGING-BINDING.md): the
+# policy commits the veto table, veto N and M, a table id, cold and two fee
+# caps; the guest verifies the staging's veto row against the table root,
+# builds only the bound staging shape, and caps the unvault and completion
+# fees. Built reproducibly: risc0-build 3.0.5 inside Docker image
+# risczero/risc0-guest-builder:r0.1.91.1, --locked (prover/methods/build.rs).
+# Two cold builds (separate target dirs, PQ_REPRO_NONCE set) gave this ID on
+# the M1 Max, and the same builds reproduced the unchanged v1 ID 842c9e10...
+# A second machine has not yet reproduced it.
+# The previous id a0723f7ad5354d38795eb7f6eb96620112f789563a84ffb1e87faffc231e47b5
+# (policy version 2, 2026-10-25) is superseded, with every v2 address derived
+# from it. A vault pinned to it can still RECOVER, and its in-flight stagings
+# still complete or veto by script, but an UNVAULT needs that guest's ELF,
+# which this build no longer embeds (rebuild prover 72c4546 for it).
+# Source: wallet/v2/guest/main.rs, built as prover/methods/guest-wallet-v2
+# (wallet/test_guest_sync.py keeps the two identical). Feeds
+# VaultParamsV2.image_id, so it is part of EVERY v2 vault address. Re-pin
+# after ANY guest or toolchain change and freeze permanently before any use with value.
+words_u32 = [1613301608, 659682417, 4168873204, 404346966, 4191693320, 2470224556, 1367438486, 2739702167]
+hex32 = 6807296071f45127f4f47bf856d81918082ad8f9aca23c939674815197894ca3

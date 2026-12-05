@@ -1,0 +1,17 @@
+[package]
+name = "falcon-guest"
+version = "0.1.0"
+edition = "2021"
+
+# Empty [workspace] detaches the guest for the riscv32im zkVM build.
+[workspace]
+
+[[bin]]
+name = "falcon_guest"
+path = "src/main.rs"
+
+[dependencies]
+risc0-zkvm = { version = "^3.0.5", default-features = false, features = ["std"] }
+# FN-DSA / Falcon (FIPS-206), pure Rust (Thomas Pornin). Verification only in-guest:
+# no floating point (signing needs FP; verification is NTT + norm check).
+fn-dsa-vrfy = { version = "0.3.0", default-features = false }

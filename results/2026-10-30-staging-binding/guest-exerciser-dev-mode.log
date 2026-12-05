@@ -1,0 +1,68 @@
+RISC0_DEV_MODE=1 PQ_V2_VECTORS=v2_guest_vectors.json test_v2_guest
+(each refused case shows the guest's own panic message, then the verdict)
+
+policy v3   OK  : Rust and Python policy hashes agree on the fixed vector
+WARNING: Proving in dev mode does not generate a valid receipt. Receipts generated from this process are invalid and should never be used in production.
+ok          OK  : bound staging at row 3, 2-of-5 for tier 0
+WARNING: Proving in dev mode does not generate a valid receipt. Receipts generated from this process are invalid and should never be used in production.
+ok          OK  : row 1023, the last row
+WARNING: Proving in dev mode does not generate a valid receipt. Receipts generated from this process are invalid and should never be used in production.
+ok          OK  : top tier with 5 signatures
+WARNING: Proving in dev mode does not generate a valid receipt. Receipts generated from this process are invalid and should never be used in production.
+ok          OK  : fees exactly at both caps
+
+thread '<unnamed>' (1) panicked at src/main.rs:485:5:
+this amount requires a larger quorum than was supplied
+reject      OK  : top tier with 2 signatures (tier enforcement)
+
+thread '<unnamed>' (1) panicked at src/main.rs:478:5:
+assertion `left == right` failed: the output is not the staging script this tier and veto row define
+  left: [0, 0, 170, 32, 69, 115, 92, 170, 106, 29, 115, 70, 188, 156, 149, 242, 16, 4, 197, 152, 43, 57, 175, 240, 149, 39, 109, 95, 148, 92, 199, 174, 208, 170, 224, 100, 135]
+ right: [0, 0, 170, 32, 254, 255, 216, 16, 176, 203, 140, 87, 42, 155, 129, 192, 29, 160, 198, 64, 181, 68, 46, 249, 33, 11, 136, 225, 165, 66, 132, 104, 81, 216, 223, 47, 135]
+reject      OK  : legacy staging shape is never authorized
+
+thread '<unnamed>' (1) panicked at src/main.rs:464:5:
+the veto row is not in the policy's veto table
+reject      OK  : row 3 hashes with row 4's path
+
+thread '<unnamed>' (1) panicked at src/main.rs:464:5:
+the veto row is not in the policy's veto table
+reject      OK  : row 3 hashes claimed as row 4
+
+thread '<unnamed>' (1) panicked at src/main.rs:464:5:
+the veto row is not in the policy's veto table
+reject      OK  : a veto set of the quorum's own (WC-RT-67)
+
+thread '<unnamed>' (1) panicked at src/main.rs:478:5:
+assertion `left == right` failed: the output is not the staging script this tier and veto row define
+  left: [0, 0, 170, 32, 11, 175, 237, 191, 4, 75, 85, 62, 178, 244, 108, 74, 254, 137, 228, 66, 246, 31, 91, 247, 84, 12, 14, 62, 241, 142, 2, 231, 233, 205, 100, 219, 135]
+ right: [0, 0, 170, 32, 254, 255, 216, 16, 176, 203, 140, 87, 42, 155, 129, 192, 29, 160, 198, 64, 181, 68, 46, 249, 33, 11, 136, 225, 165, 66, 132, 104, 81, 216, 223, 47, 135]
+reject      OK  : a cold script of the quorum's own (WC-RT-67)
+
+thread '<unnamed>' (1) panicked at src/main.rs:478:5:
+assertion `left == right` failed: the output is not the staging script this tier and veto row define
+  left: [0, 0, 170, 32, 216, 15, 66, 16, 16, 32, 61, 181, 117, 132, 168, 207, 66, 43, 211, 214, 72, 240, 173, 189, 202, 196, 149, 60, 128, 128, 160, 20, 96, 223, 192, 36, 135]
+ right: [0, 0, 170, 32, 254, 255, 216, 16, 176, 203, 140, 87, 42, 155, 129, 192, 29, 160, 198, 64, 181, 68, 46, 249, 33, 11, 136, 225, 165, 66, 132, 104, 81, 216, 223, 47, 135]
+reject      OK  : a staging fee cap the policy did not set
+
+thread '<unnamed>' (1) panicked at src/main.rs:406:5:
+the unvault fee exceeds the policy's cap
+reject      OK  : unvault fee one sompi over its cap (S-2)
+
+thread '<unnamed>' (1) panicked at src/main.rs:460:5:
+the completion fee exceeds the policy's cap
+reject      OK  : completion fee one sompi over its cap (S-6)
+
+thread '<unnamed>' (1) panicked at src/main.rs:317:5:
+staging fee cap out of range
+reject      OK  : policy staging fee cap below the floor
+
+thread '<unnamed>' (1) panicked at src/main.rs:313:5:
+unvault fee cap out of range
+reject      OK  : policy unvault fee cap below the floor
+
+thread '<unnamed>' (1) panicked at src/main.rs:312:5:
+cold spk must be a standard version-0 output
+reject      OK  : non-standard cold script
+guest image id = 6807296071f45127f4f47bf856d81918082ad8f9aca23c939674815197894ca3
+v2 guest: every case behaved as the Python says it should.

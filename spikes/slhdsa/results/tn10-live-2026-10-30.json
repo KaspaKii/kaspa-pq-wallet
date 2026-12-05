@@ -1,0 +1,93 @@
+{
+ "server_info": {
+  "hasUtxoIndex": true,
+  "isSynced": true,
+  "networkId": "testnet-10",
+  "rpcApiRevision": 0,
+  "rpcApiVersion": 1,
+  "serverVersion": "2.0.1",
+  "virtualDaaScore": 610346463
+ },
+ "policy": "SLH-DSA-SHA2-128s 2-of-3, redeem 149718 B, Path B lock DAA 611210463",
+ "vault_address": "kaspatest:ppevvyf09rtkfytewfumal2khyht7aq57r92zg4t8g5ujugukayvwzdfp6ns2",
+ "priced_before_funding": {
+  "unlock_bytes": 165664,
+  "masses_at_ceiling": {
+   "size": 165916,
+   "compute": 206636,
+   "transient": 663664,
+   "storage": 53333,
+   "normalized": 331832
+  },
+  "floor_fee_sompi": 33183200,
+  "fee_sompi": 36502000
+ },
+ "funding_pq_output": [
+  "mass:     size 319 B, compute 2049, transient 1276, storage 10000, min fee 1000000",
+  "sending 1.00000000 KAS to kaspatest:ppevvyf09rtkfytewfumal2khyht7aq57r92zg4t8g5ujugukayvwzdfp6ns2, fee 0.01000000 KAS",
+  "sent    0facfaab4ddbe156e8823d5e9b4f91462fd966db2f2e33e6e158fe832d67cd0e"
+ ],
+ "funding_txid": "0facfaab4ddbe156e8823d5e9b4f91462fd966db2f2e33e6e158fe832d67cd0e",
+ "vault_utxo": {
+  "outpoint": "0facfaab4ddbe156e8823d5e9b4f91462fd966db2f2e33e6e158fe832d67cd0e:0",
+  "amount": 100000000,
+  "block_daa_score": 610346642
+ },
+ "spend_shape": {
+  "unlock_bytes": 165664,
+  "redeem_bytes": 149718,
+  "model_script_units": 2468897,
+  "compute_budget": 246,
+  "masses_modelled": {
+   "size": 165916,
+   "compute": 191236,
+   "transient": 663664,
+   "storage": 53185,
+   "normalized": 331832
+  },
+  "fee_sompi": 36502000,
+  "min_relay_fee_sompi": 33183200,
+  "outputs_sompi": [
+   33498000,
+   30000000
+  ],
+  "signing_seconds_two_signatures": 53.74
+ },
+ "tampered_wrong_digit": {
+  "accepted": false,
+  "node_response": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 6e89b5ed754ea708837b7f250a173724bbeca72cf78162eb0ebfce1f409c9679: failed to verify the signature script: script ran, but verification failed', 'data': None}"
+ },
+ "tampered_output": {
+  "accepted": false,
+  "node_response": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction b0daf37247064e41fc83d01ecc287d45201f70052049a79a728e4892c04f23ec: failed to verify the signature script: script ran, but verification failed', 'data': None}"
+ },
+ "valid_spend": {
+  "accepted": true,
+  "node_response": "6e89b5ed754ea708837b7f250a173724bbeca72cf78162eb0ebfce1f409c9679"
+ },
+ "mempool_entry": {
+  "fee": 36502000,
+  "isOrphan": null,
+  "mass": 53185,
+  "verboseData": {
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "blockTime": 0,
+   "computeMass": 191236,
+   "hash": "718e821ede691d8703b5772895c944b9803228be9a7cbcde155d5c193e2f17da",
+   "transactionId": "6e89b5ed754ea708837b7f250a173724bbeca72cf78162eb0ebfce1f409c9679"
+  }
+ },
+ "spend_outputs_in_utxo_set": [
+  {
+   "index": 0,
+   "amount": 33498000,
+   "block_daa_score": 610347226
+  },
+  {
+   "index": 1,
+   "amount": 30000000,
+   "block_daa_score": 610347226
+  }
+ ],
+ "vault_utxos_after": 0
+}

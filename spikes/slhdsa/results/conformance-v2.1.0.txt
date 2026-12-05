@@ -1,0 +1,109 @@
+# Fresh run, 2026-10-30: a new 'git archive v2.1.0' of rusty-kaspa (01b532e8) into an
+# empty temp directory, built there (49.33 s), then spikes/slhdsa/run.sh. Compile lines and
+# the temp path removed. Fresh throwaway keys per run, so per-run units differ; the suite
+# asserts engine units == model prediction for each run. A1 uses fixed, published NIST ACVP
+# SLH-DSA-SHA2-128s sigVer vectors (public values only); D1 uses fresh random signatures.
+archived v2.1.0 (01b532e8) into a fresh temp directory
+SLH-DSA-128s K=1 N=3   redeem  74920 B  unlock  82896 B  model units  1200450  budget  120  depth  86
+SLH-DSA-128s K=2 N=3   redeem 149716 B  unlock 165662 B  model units  2373531  budget  237  depth 144
+SLH-DSA-128s K=3 N=3   redeem 224512 B  unlock 248428 B  model units  3718563  budget  371  depth 202
+ACVP tcId 253 external NIST False model units        0  unlock  83273 B
+ACVP tcId 258 external NIST True  model units  1257584  unlock  90730 B
+ACVP tcId 265 external NIST False model units        0  unlock  83973 B
+ACVP tcId 266 external NIST True  model units  1206222  unlock  82994 B
+ACVP tcId 421 internal NIST False model units        0  unlock  83662 B
+ACVP tcId 422 internal NIST True  model units  1236855  unlock  86565 B
+ACVP tcId 423 internal NIST False model units        0  unlock  82712 B
+ACVP tcId 424 internal NIST True  model units  1271164  unlock  88378 B
+ACVP tcId 428 internal NIST False model units        0  unlock  83530 B
+ACVP tcId 432 internal NIST False model units        0  unlock  83861 B
+ACVP tcId 433 internal NIST False model units        0  unlock  83723 B
+differential probes: 12 random signatures, model units 1300179, 1249467, 1255747, 1217671, 1192280, 1224069, 1300227, 1204992, 1274743, 1217740, 1185944, 1249405
+    Finished `release` profile [optimized] target(s) in 49.33s
+     Running tests/slh_conformance.rs (target/release/deps/slh_conformance-36e5359567c30f0e)
+
+running 12 tests
+test a1_acvp_sigver_vectors_in_the_engine ... ACVP tcId 253 external NIST fail vector           -> script ran, but verification failed
+ACVP tcId 258 external NIST pass -> verified in script, 1257584 script units
+ACVP tcId 265 external NIST fail vector           -> script ran, but verification failed
+ACVP tcId 266 external NIST pass -> verified in script, 1206222 script units
+ACVP tcId 421 internal NIST fail vector           -> script ran, but verification failed
+ACVP tcId 422 internal NIST pass -> verified in script, 1236855 script units
+ACVP tcId 423 internal NIST fail vector           -> script ran, but verification failed
+ACVP tcId 424 internal NIST pass -> verified in script, 1271164 script units
+ACVP tcId 428 internal NIST fail vector           -> script ran, but verification failed
+ACVP tcId 432 internal NIST fail vector           -> script ran, but verification failed
+ACVP tcId 433 internal NIST fail vector           -> script ran, but verification failed
+A1 4 NIST passing vectors verified, 7 NIST failing vectors rejected
+ok
+test d1_differential_root_matches_the_reference ... D1 12 random signatures: script root == reference root, units == model
+D1                     expected root bit flipped  -> script ran, but verification failed
+ok
+test m1_measure ... M1 rusty-kaspa v2.1.0, MAINNET_PARAMS limits: compute 500000 transient 1000000 storage 500000, max sig script 250000 B
+case                    redeem  unlock     units budget  compute  transnt  storage depth minfeeKAS
+SLH-DSA-128s K=1 N=3     74920   82896   1200450    120    95879   332596     3803    86   0.16630
+                       headroom: sig script 167104 B, transient 667404, compute 404121; per block 3 (transient) / 5 (compute)
+                       vs Path A: compute 1/4.95, transient 1/2.69; vs LMS h=10 2-of-3: compute x2.44, transient x2.35
+SLH-DSA-128s K=2 N=3    149716  165662   2373531    237   190345   663660     3803   144   0.33183
+                       headroom: sig script 84338 B, transient 336340, compute 309655; per block 1 (transient) / 2 (compute)
+                       vs Path A: compute 1/2.49, transient 1/1.35; vs LMS h=10 2-of-3: compute x4.85, transient x4.70
+SLH-DSA-128s K=3 N=3    224512  248428   3718563    371   286511   994724     3803   202   0.49736
+                       headroom: sig script 1572 B, transient 5276, compute 213489; per block 1 (transient) / 1 (compute)
+                       vs Path A: compute 1/1.65, transient 1/0.90; vs LMS h=10 2-of-3: compute x7.30, transient x7.04
+ok
+test s1_valid_signature_spends_at_exact_budget ... SLH-DSA-128s K=1 N=3   spends at 120 CBU, 1200450 script units (model 1200450)
+SLH-DSA-128s K=2 N=3   spends at 237 CBU, 2373531 script units (model 2373531)
+SLH-DSA-128s K=3 N=3   spends at 371 CBU, 3718563 script units (model 3718563)
+ok
+test s2_one_budget_unit_less_fails_on_the_meter ... ok
+test s3_tampered_signature_fails ... SLH-DSA-128s K=1 N=3   wrong_digit                -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   flipped_R                  -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   fors_auth_bit              -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   top_auth_bit               -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   truncated_item             -> substring [96:112] is out of bounds for string of length 111
+SLH-DSA-128s K=2 N=3   wrong_digit                -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   flipped_R                  -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   fors_auth_bit              -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   top_auth_bit               -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   truncated_item             -> substring [96:112] is out of bounds for string of length 111
+SLH-DSA-128s K=3 N=3   wrong_digit                -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   flipped_R                  -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   fors_auth_bit              -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   top_auth_bit               -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   truncated_item             -> substring [96:112] is out of bounds for string of length 111
+ok
+test s4_tampered_output_fails ... SLH-DSA-128s K=1 N=3   output 0 amount + 1 sompi  -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   output 1 script bit flip   -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   output 0 amount + 1 sompi  -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   output 1 script bit flip   -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   output 0 amount + 1 sompi  -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   output 1 script bit flip   -> script ran, but verification failed
+ok
+test s5_replay_on_second_deposit_fails ... SLH-DSA-128s K=1 N=3   replay on other outpoint   -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   replay on other outpoint   -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   replay on other outpoint   -> script ran, but verification failed
+ok
+test s6_wrong_signer_set_fails ... SLH-DSA-128s K=1 N=3   out_of_range_slot          -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   wrong_slot_claimed         -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   out_of_range_slot          -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   wrong_slot_claimed         -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   k_minus_1_signatures       -> opcode requires at least 2 but stack has only 1
+SLH-DSA-128s K=2 N=3   duplicate_slot             -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   out_of_range_slot          -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   wrong_slot_claimed         -> script ran, but verification failed
+SLH-DSA-128s K=3 N=3   k_minus_1_signatures       -> opcode requires at least 2 but stack has only 1
+SLH-DSA-128s K=3 N=3   duplicate_slot             -> script ran, but verification failed
+ok
+test s7_stateless_re_sign_is_valid ... SLH-DSA-128s K=1 N=3   first signature on bumped tx -> script ran, but verification failed
+SLH-DSA-128s K=1 N=3   re-signed by the same keys: both spends valid on their own transaction
+SLH-DSA-128s K=2 N=3   first signature on bumped tx -> script ran, but verification failed
+SLH-DSA-128s K=2 N=3   re-signed by the same keys: both spends valid on their own transaction
+ok
+test s8_path_b_recovers_at_lock_time_only ... SLH-DSA-128s K=1 N=3   Path B before lock time    -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+SLH-DSA-128s K=2 N=3   Path B before lock time    -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+SLH-DSA-128s K=3 N=3   Path B before lock time    -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+ok
+test s9_fee_input_added_keeps_the_signature_valid ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+

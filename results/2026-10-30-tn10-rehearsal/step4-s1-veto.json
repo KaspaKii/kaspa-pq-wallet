@@ -1,0 +1,52 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-30T18:47:09Z",
+      "cold_address": "kaspatest:qqup26nmx9kde3dz3xhxjwhwfqnqsr4l4vn2q0lcy2kfpc5pl806q0dktdng3",
+      "confirmed_after_s": 1.5,
+      "confirmed_in_utxo_set": true,
+      "daa_at_submit": 610511950,
+      "expect": "accepted",
+      "fee_sompi": 1000000,
+      "label": "bound veto to cold (s1-veto)",
+      "mempool_entry": "gone before the query (already mined): getMempoolEntry error: {'code': 0, 'message': 'Transaction 681aef236f363e7efa95d6158bb970514f937d7fb637b49ae9d84e228f3d92f4 not found', 'data': None}",
+      "model": {
+        "compute": 1909,
+        "normalized": 1909,
+        "size": 549,
+        "storage": 5,
+        "transient": 2196
+      },
+      "model_gate": "pass",
+      "model_min_fee": 190900,
+      "node_reported": {
+        "mass": 5,
+        "verbose": {
+          "blockTime": 1793386030472,
+          "computeMass": 1909
+        }
+      },
+      "result": "ACCEPTED",
+      "staging_sompi": 450000000,
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "4133a13ea71a3935cab796f9b057e989bc967ac09d31f6736820f43b9d8ec5a7:0",
+            "signature_script_bytes": 349
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 449000000
+          }
+        ]
+      },
+      "txid": "681aef236f363e7efa95d6158bb970514f937d7fb637b49ae9d84e228f3d92f4"
+    }
+  ],
+  "step": "4: bound veto (s1-veto)"
+}

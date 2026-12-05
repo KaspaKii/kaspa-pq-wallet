@@ -1,0 +1,165 @@
+# spikes/wots/run.sh, 2026-10-30, SHA-256 only (Blake2b dropped), on the clean 'git archive
+# v2.1.0' of rusty-kaspa (01b532e8) exported on 2026-10-26 for the cold fresh run (that
+# run's log, with the Blake2b rows, is this file at commit 2e546c0). Compile lines
+# removed. Fresh throwaway keys per run, so per-run units differ; the suite asserts
+# engine units == model prediction for each run. L1 uses the fixed, published RFC 8554
+# Test Case 2 vector (public values only).
+
+sha256 K=1 N=3          Spend      redeem  14301 B  unlock  16550 B  model units   151673  depth  77
+sha256 K=2 N=3          Spend      redeem  28483 B  unlock  32977 B  model units   293262  depth 146
+sha256 K=3 N=3          Spend      redeem  42665 B  unlock  49404 B  model units   460128  depth 215
+sha256 K=4 N=4          StackLimit redeem  57039 B  unlock  66023 B  model units        0  depth   0
+sha256 K=1 N=3 h=5      Spend      redeem  14697 B  unlock  17113 B  model units   147136  depth  78
+sha256 K=2 N=3 h=5      Spend      redeem  29275 B  unlock  34103 B  model units   303837  depth 149
+sha256 K=3 N=3 h=5      Spend      redeem  43853 B  unlock  51093 B  model units   449242  depth 220
+sha256 K=2 N=3 h=10     Spend      redeem  29919 B  unlock  35069 B  model units   305452  depth 149
+RFC 8554 TC2 probe      Spend      redeem  14864 B  unlock  17440 B  model units   161713
+     Running tests/wots_conformance.rs (target/release/deps/wots_conformance-86b14a87b1752f06)
+
+running 16 tests
+test l1_rfc8554_test_case_2_verifies_in_the_engine ... L1 RFC 8554 TC2 (H10, W4, SHA-256) verified in script: 161713 script units
+L1 one path bit flipped -> script ran, but verification failed
+ok
+test l2_lms_leaf_index_and_path_tamper_fail ... sha256 K=1 N=3 h=5    wrong_leaf_index             -> script ran, but verification failed
+sha256 K=1 N=3 h=5    noncanonical_leaf_index      -> script ran, but verification failed
+sha256 K=1 N=3 h=5    leaf_index_out_of_range      -> script ran, but verification failed
+sha256 K=1 N=3 h=5    path_tampered                -> script ran, but verification failed
+sha256 K=1 N=3 h=5    path_truncated               -> substring [128:160] is out of bounds for string of length 128
+sha256 K=2 N=3 h=5    wrong_leaf_index             -> script ran, but verification failed
+sha256 K=2 N=3 h=5    noncanonical_leaf_index      -> script ran, but verification failed
+sha256 K=2 N=3 h=5    leaf_index_out_of_range      -> script ran, but verification failed
+sha256 K=2 N=3 h=5    path_tampered                -> script ran, but verification failed
+sha256 K=2 N=3 h=5    path_truncated               -> substring [128:160] is out of bounds for string of length 128
+sha256 K=3 N=3 h=5    wrong_leaf_index             -> script ran, but verification failed
+sha256 K=3 N=3 h=5    noncanonical_leaf_index      -> script ran, but verification failed
+sha256 K=3 N=3 h=5    leaf_index_out_of_range      -> script ran, but verification failed
+sha256 K=3 N=3 h=5    path_tampered                -> script ran, but verification failed
+sha256 K=3 N=3 h=5    path_truncated               -> substring [128:160] is out of bounds for string of length 128
+sha256 K=2 N=3 h=10   wrong_leaf_index             -> script ran, but verification failed
+sha256 K=2 N=3 h=10   noncanonical_leaf_index      -> script ran, but verification failed
+sha256 K=2 N=3 h=10   leaf_index_out_of_range      -> script ran, but verification failed
+sha256 K=2 N=3 h=10   path_tampered                -> script ran, but verification failed
+sha256 K=2 N=3 h=10   path_truncated               -> substring [288:320] is out of bounds for string of length 288
+ok
+test m1_measure ... M1 rusty-kaspa v2.1.0, MAINNET_PARAMS limits: compute 500000 transient 1000000 storage 500000, max sig script 250000 B
+case                   redeem  unlock      units budget  compute  transnt  storage depth minfeeKAS
+sha256 K=1 N=3          14301   16550     151673     15    19033    67212     3803    77   0.03361
+                      vs Path A: units 1/165, compute 1/24.9 (3.8% of block), transient 1/13.3 (6.7% of block), unlock 1/13.5
+sha256 K=2 N=3          28483   32977     293262     29    36860   132920     3803   146   0.06646
+                      vs Path A: units 1/85, compute 1/12.9 (7.4% of block), transient 1/6.7 (13.3% of block), unlock 1/6.8
+sha256 K=3 N=3          42665   49404     460128     46    54987   198628     3803   215   0.09931
+                      vs Path A: units 1/54, compute 1/8.6 (11.0% of block), transient 1/4.5 (19.9% of block), unlock 1/4.5
+sha256 K=1 N=3 h=5      14697   17113     147136     14    19496    69464     3803    78   0.03473
+                      vs Path A: units 1/170, compute 1/24.3 (3.9% of block), transient 1/12.9 (6.9% of block), unlock 1/13.0
+sha256 K=2 N=3 h=5      29275   34103     303837     30    38086   137424     3803   149   0.06871
+                      vs Path A: units 1/82, compute 1/12.4 (7.6% of block), transient 1/6.5 (13.7% of block), unlock 1/6.5
+sha256 K=3 N=3 h=5      43853   51093     449242     44    56476   205384     3803   220   0.10269
+                      vs Path A: units 1/56, compute 1/8.4 (11.3% of block), transient 1/4.4 (20.5% of block), unlock 1/4.4
+sha256 K=2 N=3 h=10     29919   35069     305452     30    39052   141288     3803   149   0.07064
+                      vs Path A: units 1/82, compute 1/12.1 (7.8% of block), transient 1/6.3 (14.1% of block), unlock 1/6.4
+ok
+test w10_slot_out_of_range_or_wrong_key_fails ... sha256 K=1 N=3        out_of_range_slot            -> script ran, but verification failed
+sha256 K=1 N=3        wrong_slot_claimed           -> script ran, but verification failed
+sha256 K=2 N=3        out_of_range_slot            -> script ran, but verification failed
+sha256 K=2 N=3        wrong_slot_claimed           -> script ran, but verification failed
+sha256 K=3 N=3        out_of_range_slot            -> script ran, but verification failed
+sha256 K=3 N=3        wrong_slot_claimed           -> script ran, but verification failed
+sha256 K=1 N=3 h=5    out_of_range_slot            -> script ran, but verification failed
+sha256 K=1 N=3 h=5    wrong_slot_claimed           -> script ran, but verification failed
+sha256 K=2 N=3 h=5    out_of_range_slot            -> script ran, but verification failed
+sha256 K=2 N=3 h=5    wrong_slot_claimed           -> script ran, but verification failed
+sha256 K=3 N=3 h=5    out_of_range_slot            -> script ran, but verification failed
+sha256 K=3 N=3 h=5    wrong_slot_claimed           -> script ran, but verification failed
+sha256 K=2 N=3 h=10   out_of_range_slot            -> script ran, but verification failed
+sha256 K=2 N=3 h=10   wrong_slot_claimed           -> script ran, but verification failed
+ok
+test w11_path_b_recovers_at_lock_time_only ... sha256 K=1 N=3        Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=2 N=3        Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=3 N=3        Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=4 N=4        Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=1 N=3 h=5    Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=2 N=3 h=5    Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=3 N=3 h=5    Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+sha256 K=2 N=3 h=10   Path B before lock time      -> Unsatisfied lock time: locktime requirement not satisfied -- locktime is greater than the transaction locktime: 1000 > 999
+ok
+test w12_k4_exceeds_the_stack_limit ... sha256 K=4 N=4        unlock 66023 B -> StackSizeExceeded(245, 244)
+ok
+test w13_fee_input_added_keeps_the_signature_valid ... ok
+test w1_valid_signature_spends_at_exact_budget ... ok
+test w2_one_budget_unit_less_fails_on_the_meter ... ok
+test w3_wrong_digit_fails ... sha256 K=1 N=3        wrong_digit                  -> script ran, but verification failed
+sha256 K=2 N=3        wrong_digit                  -> script ran, but verification failed
+sha256 K=3 N=3        wrong_digit                  -> script ran, but verification failed
+sha256 K=1 N=3 h=5    wrong_digit                  -> script ran, but verification failed
+sha256 K=2 N=3 h=5    wrong_digit                  -> script ran, but verification failed
+sha256 K=3 N=3 h=5    wrong_digit                  -> script ran, but verification failed
+sha256 K=2 N=3 h=10   wrong_digit                  -> script ran, but verification failed
+ok
+test w4_flipped_randomizer_fails ... sha256 K=1 N=3        flipped_randomizer           -> script ran, but verification failed
+sha256 K=2 N=3        flipped_randomizer           -> script ran, but verification failed
+sha256 K=3 N=3        flipped_randomizer           -> script ran, but verification failed
+sha256 K=1 N=3 h=5    flipped_randomizer           -> script ran, but verification failed
+sha256 K=2 N=3 h=5    flipped_randomizer           -> script ran, but verification failed
+sha256 K=3 N=3 h=5    flipped_randomizer           -> script ran, but verification failed
+sha256 K=2 N=3 h=10   flipped_randomizer           -> script ran, but verification failed
+ok
+test w5_tampered_output_fails ... sha256 K=1 N=3        output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=1 N=3        output 1 script bit flip     -> script ran, but verification failed
+sha256 K=2 N=3        output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=2 N=3        output 1 script bit flip     -> script ran, but verification failed
+sha256 K=3 N=3        output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=3 N=3        output 1 script bit flip     -> script ran, but verification failed
+sha256 K=1 N=3 h=5    output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=1 N=3 h=5    output 1 script bit flip     -> script ran, but verification failed
+sha256 K=2 N=3 h=5    output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=2 N=3 h=5    output 1 script bit flip     -> script ran, but verification failed
+sha256 K=3 N=3 h=5    output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=3 N=3 h=5    output 1 script bit flip     -> script ran, but verification failed
+sha256 K=2 N=3 h=10   output 0 amount + 1 sompi    -> script ran, but verification failed
+sha256 K=2 N=3 h=10   output 1 script bit flip     -> script ran, but verification failed
+ok
+test w6_replay_on_second_deposit_fails ... sha256 K=1 N=3        replay on other outpoint     -> script ran, but verification failed
+sha256 K=2 N=3        replay on other outpoint     -> script ran, but verification failed
+sha256 K=3 N=3        replay on other outpoint     -> script ran, but verification failed
+sha256 K=1 N=3 h=5    replay on other outpoint     -> script ran, but verification failed
+sha256 K=2 N=3 h=5    replay on other outpoint     -> script ran, but verification failed
+sha256 K=3 N=3 h=5    replay on other outpoint     -> script ran, but verification failed
+sha256 K=2 N=3 h=10   replay on other outpoint     -> script ran, but verification failed
+ok
+test w7_reused_key_forgery_attempt_fails ... sha256 K=1 N=3        reused-key forgery           -> script ran, but verification failed
+sha256 K=1 N=3        slot 1: best of 2^14 trials reached 59/67 chains; one trial succeeds with p = 2^-59.7
+sha256 K=2 N=3        reused-key forgery           -> script ran, but verification failed
+sha256 K=2 N=3        slot 0: best of 2^14 trials reached 57/67 chains; one trial succeeds with p = 2^-65.4
+sha256 K=2 N=3        slot 2: best of 2^14 trials reached 57/67 chains; one trial succeeds with p = 2^-70.7
+sha256 K=3 N=3        reused-key forgery           -> script ran, but verification failed
+sha256 K=3 N=3        slot 0: best of 2^14 trials reached 60/67 chains; one trial succeeds with p = 2^-37.6
+sha256 K=3 N=3        slot 1: best of 2^14 trials reached 62/67 chains; one trial succeeds with p = 2^-61.9
+sha256 K=3 N=3        slot 2: best of 2^14 trials reached 57/67 chains; one trial succeeds with p = 2^-75.3
+sha256 K=1 N=3 h=5    reused-key forgery           -> script ran, but verification failed
+sha256 K=1 N=3 h=5    slot 1: best of 2^14 trials reached 57/67 chains; one trial succeeds with p = 2^-64.8
+sha256 K=2 N=3 h=5    reused-key forgery           -> script ran, but verification failed
+sha256 K=2 N=3 h=5    slot 0: best of 2^14 trials reached 60/67 chains; one trial succeeds with p = 2^-38.3
+sha256 K=2 N=3 h=5    slot 2: best of 2^14 trials reached 59/67 chains; one trial succeeds with p = 2^-41.5
+sha256 K=3 N=3 h=5    reused-key forgery           -> script ran, but verification failed
+sha256 K=3 N=3 h=5    slot 0: best of 2^14 trials reached 57/67 chains; one trial succeeds with p = 2^-55.3
+sha256 K=3 N=3 h=5    slot 1: best of 2^14 trials reached 61/67 chains; one trial succeeds with p = 2^-57.7
+sha256 K=3 N=3 h=5    slot 2: best of 2^14 trials reached 57/67 chains; one trial succeeds with p = 2^-58.5
+sha256 K=2 N=3 h=10   reused-key forgery           -> script ran, but verification failed
+sha256 K=2 N=3 h=10   slot 0: best of 2^14 trials reached 55/67 chains; one trial succeeds with p = 2^-68.0
+sha256 K=2 N=3 h=10   slot 2: best of 2^14 trials reached 58/67 chains; one trial succeeds with p = 2^-54.4
+ok
+test w8_k_minus_1_signatures_fail ... sha256 K=2 N=3        k_minus_1_signatures         -> opcode requires at least 2 but stack has only 1
+sha256 K=3 N=3        k_minus_1_signatures         -> opcode requires at least 2 but stack has only 1
+sha256 K=2 N=3 h=5    k_minus_1_signatures         -> opcode requires at least 2 but stack has only 1
+sha256 K=3 N=3 h=5    k_minus_1_signatures         -> opcode requires at least 2 but stack has only 1
+sha256 K=2 N=3 h=10   k_minus_1_signatures         -> opcode requires at least 2 but stack has only 1
+ok
+test w9_duplicate_slot_fails ... sha256 K=2 N=3        duplicate_slot               -> script ran, but verification failed
+sha256 K=3 N=3        duplicate_slot               -> script ran, but verification failed
+sha256 K=2 N=3 h=5    duplicate_slot               -> script ran, but verification failed
+sha256 K=3 N=3 h=5    duplicate_slot               -> script ran, but verification failed
+sha256 K=2 N=3 h=10   duplicate_slot               -> script ran, but verification failed
+ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+

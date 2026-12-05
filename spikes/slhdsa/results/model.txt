@@ -1,0 +1,25 @@
+Script units over 200 random-witness runs, 1-of-3 vault (modelled)
+chain steps per signature: min 1665 median 1860 max 2100; most possible 3570
+units: min 1143280 median 1225848 max 1327580; 423.5 per executed step; largest fit residual 165
+per-signer units = 286659 + 423.5 x steps; vault fixed part (P2SH hash, journal) = 151397
+
+policy     redeem     median      worst    CBU  compute@W transient     %c@W
+1-of-3      74920    1225849    1950277    195     103379    332596    20.7%
+2-of-3     149716    2449894    3898749    389     205545    663660    41.1%
+3-of-3     224512    3673939    5847221    584     307811    994724    61.6%
+  check: a signed 2-of-3 spend used 2583483 units; the formula predicts 2583311 (+172)
+  differential: script root == reference root on 200 of 200 random signatures
+
+Redeem bytes per signer, 1-of-3 (modelled, exact for this generator)
+  WOTS+ chains, T_len (7 layers)         62690 B   83.8%
+  XMSS climbs (7 x 9 levels)              2714 B    3.6%
+  FORS (14 trees, 12 levels, T_k)         8724 B   11.7%
+  layer addresses (layers 1-6)             292 B    0.4%
+  slot, table, H_msg, digest split         376 B    0.5%
+  signer block                           74796 B
+  255.9 B per WOTS+ chain incl. digit and T_len share; 15 B per conditional step
+  witness per signer: 7969 B in 58 items
+
+K = 4 (modelled): sizes and stack against the v2.1.0 limits
+  3-of-3: redeem 224512 B, unlock 248428 B (cap 250,000), transient 994724 (limit 1,000,000), stack peak 202 (limit 244), items at push 176
+  4-of-4: redeem 299436 B, unlock 331322 B (cap 250,000), transient 1326300 (limit 1,000,000), stack peak 260 (limit 244), items at push 234

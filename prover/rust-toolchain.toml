@@ -1,0 +1,6 @@
+# `rust-src` is REQUIRED to cross-compile the guest; `stable` satisfies ml-dsa's
+# rust-version >= 1.85 (the old 1.81.0 pin could never build ml-dsa 0.1.x).
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "rust-src"]
+profile = "minimal"

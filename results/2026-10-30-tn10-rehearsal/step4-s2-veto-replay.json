@@ -1,0 +1,41 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-31T08:21:29Z",
+      "daa_at_submit": 611000446,
+      "expect": "rejected",
+      "fee_sompi": 1000000,
+      "label": "veto of staging row 1 using row 0's published secrets",
+      "model": {
+        "compute": 1909,
+        "normalized": 1909,
+        "size": 549,
+        "storage": 6,
+        "transient": 2196
+      },
+      "model_gate": "pass",
+      "model_min_fee": 190900,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction bbe47206ec06028c9456bbfbd477bd5aa9acdc5e82931ba24a47a0e0b04d5c1f: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "5bc85fb259579ae333a7cb9523c9d7d8c634f300d63b96cf3cdaed20d290843b:0",
+            "signature_script_bytes": 349
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 399000000
+          }
+        ]
+      }
+    }
+  ],
+  "step": "4 (extra): replayed veto secrets (s2-veto-replay)"
+}

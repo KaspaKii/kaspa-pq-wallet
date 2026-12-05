@@ -1,0 +1,13 @@
+# PQ_WALLET_GUEST_ID: image ID of the v0.3 K-of-N threshold spend guest
+# (layout 1 KAS, layout 3 token spend with in-guest delivery reconstruction,
+# AUD-08 / AUD-27).
+# Rebuilt 2026-10-25, reproducibly: risc0-build 3.0.5 inside Docker image
+# risczero/risc0-guest-builder:r0.1.91.1, --locked (prover/methods/build.rs).
+# A cold rebuild (PQ_REPRO_NONCE set, separate target dir) produced the same
+# ID on the M1 Max; a second machine has not yet reproduced it.
+# The previous id b27473636e07e8630b9d838f00723e363a9e65aa21276a508929025d2eac21eb
+# (local build, 2026-08-02) is superseded, with every v1 address derived from it.
+# Feeds VaultParams.image_id. Re-pin after ANY guest or toolchain change and
+# freeze permanently before any use with value.
+words_u32 = [278801540, 3680184011, 3907580403, 617869932, 1974042079, 1463182777, 3698207673, 2614678145]
+hex32 = 842c9e10cb265bdbf3f1e8e86cf2d324df7da975b9653657b92b6edc81d2d89b

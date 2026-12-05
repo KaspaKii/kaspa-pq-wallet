@@ -1,0 +1,22 @@
+# Wallet spend guest: proves an ML-DSA-44 authorization over the vault
+# binding tuple. Lives beside the bench guests; same pins, same layout.
+[package]
+name = "pq-wallet-guest"
+version = "0.1.0"
+edition = "2021"
+
+# Detach from any parent workspace (riscv32im zkVM target builds standalone).
+[workspace]
+
+[[bin]]
+name = "pq_wallet_guest"
+path = "src/main.rs"
+
+[dependencies]
+# Same dependency set as the proven bench guest, so its Cargo.lock applies
+# verbatim (modulo the root package name). SHA-256 comes from risc0-zkvm's
+# built-in precompile-backed implementation. blake2b-256 reconstructs KCC-20
+# P2SH SPKs so the guest can bind the delivery state (AUD-08).
+risc0-zkvm = { version = "^3.0.5", default-features = false, features = ["std"] }
+ml-dsa = { version = "0.1", default-features = false }
+blake2 = { version = "0.10", default-features = false }

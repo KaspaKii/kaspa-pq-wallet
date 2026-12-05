@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    name: wallet core + pipeline + recovery (stdlib, no deps)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the full Python test suite
+        run: |
+          python -m unittest discover -t . -s wallet -p "test_*.py" -v
+
+  # The engine-conformance suite runs pqvault's scripts through the REAL
+  # rusty-kaspa TxScriptEngine at the mainnet release (docs/VERSIONS.md).
+  # wallet/conformance/run.sh regenerates every synthetic fixture from this
+  # repo; real-receipt tests run when wallet/conformance/fixtures/ holds their
+  # fixture and are named as SKIPPED otherwise. A test that does not compile
+  # fails this job, which is the point: the 0x03 test once sat in tree unbuilt.
+  conformance:
+    name: engine conformance (rusty-kaspa mainnet release)
+    runs-on: ubuntu-latest
+    env:
+      RUSTY_KASPA_TAG: v2.1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch rusty-kaspa at the pinned release
+        run: git clone --depth 1 --branch "$RUSTY_KASPA_TAG" https://github.com/kaspanet/rusty-kaspa rk
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rk/target
+          key: conformance-${{ env.RUSTY_KASPA_TAG }}-${{ hashFiles('rk/Cargo.lock') }}
+      - name: Run the conformance suite
+        run: PY=python sh wallet/conformance/run.sh rk

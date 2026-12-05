@@ -1,0 +1,9 @@
+{
+  "brand": "KiiLabs",
+  "file_count": 40,
+  "frozen_at": "2026-12-05T12:21:48Z",
+  "manifest": "MANIFEST.sha256",
+  "missing": [],
+  "note": "Guest image id is separate (VERSIONS.md).",
+  "product": "kaspa-pq-wallet"
+}

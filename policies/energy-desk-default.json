@@ -1,0 +1,29 @@
+{
+  "name": "energy-desk-default",
+  "description": "Institutional energy/capital desk policy for kaspa-pq-wallet (KiiLabs). Amounts in sompi. Ladder is illustrative; freeze with counsel before mainnet.",
+  "network": "testnet-10",
+  "mainnet_enabled": false,
+  "require_device_auth": true,
+  "min_auth_level": "pin",
+  "require_review_hash": true,
+  "require_pins": true,
+  "require_dual_krc20": true,
+  "require_velocity": true,
+  "allow_krc20_spend": false,
+  "max_vault_spend_sompi": 5000000000,
+  "max_token_spend_carrier_sompi": 1000000000,
+  "velocity_max_events": 6,
+  "velocity_log": "velocity.jsonl",
+  "tiers": [
+    {"max_amount": 100000000, "k": 1, "delay_blocks": 30, "label": "ops-small"},
+    {"max_amount": 1000000000, "k": 2, "delay_blocks": 120, "label": "desk-mid"},
+    {"max_amount": 10000000000, "k": 3, "delay_blocks": 480, "label": "treasury"},
+    {"max_amount": null, "k": 4, "delay_blocks": 1440, "label": "unbounded-board"}
+  ],
+  "windows": {
+    "allow_utc_hours": [7, 20],
+    "freeze_daa_note": "optional ops calendar; bind in v2 policy hash before mainnet"
+  },
+  "vertical": "energy-grid",
+  "brand": "KiiLabs"
+}

@@ -1,0 +1,13 @@
+SLH-DSA-SHA2-128s pre-build model (MODELLED, arithmetic only)
+signature 7856 B; hashes per verification: H_msg 2, FORS 182, WOTS chains ~1868, T_len 7, XMSS 63, T_k 1
+chain steps per WOTS layer: mean 266.8, p1 210, p99 330; worst per signature 3570
+per signer: redeem 74977 B, witness 7970 B in 57 items, units 1088017 (mean digits)
+
+policy     redeem   unlock      units   CBU  compute transient  %block T  sigscript  stack
+1-of-3      75197    83173    1238444   123    96456    333704     33.4%         ok     59
+2-of-3     150270   166216    2476607   247   191899    665876     66.6%         ok    116
+3-of-3     225343   249259    3714770   371   287342    998048     99.8%         ok    173
+
+reference points (measured): in-script LMS h=10 2-of-3 compute 39,252, transient 141,288;
+zk Path A 2-of-3 compute 474,136, transient 893,664; block limits 500,000 / 1,000,000;
+signature script cap 250,000 B; stack 244 items

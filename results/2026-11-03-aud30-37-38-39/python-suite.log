@@ -1,0 +1,262 @@
+.......wallet/pipeline/test_pipeline_e2e.py:23: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/journal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, "journal.hex"), "w").write(P.journal_digest_of(prop).hex())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpnkn4cq0l/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/pipeline/test_pipeline_e2e.py:23: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/journal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, "journal.hex"), "w").write(P.journal_digest_of(prop).hex())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/pipeline/test_pipeline_e2e.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpf99cgrlm/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./README.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/MULTI-ASSET.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/SECURITY-COMPARISON.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/SECURITY-PLAN.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/PLATFORM.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/PARITY.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/RUNBOOK-PRODUCTION.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/RUNBOOK-TN10-DRYRUN.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/RUNBOOK-TN10-TOKEN.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./docs/HARDWARE-KEYS.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./wallet/tui.py' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./wallet/cli.py' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/brand.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='./wallet/brand.py' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8", errors="replace").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............................................................................wallet/test_institutional.py:22: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppzsq53v6/freeze/FREEZE.json' mode='r' encoding='utf-8'>
+  meta = json.load(open(os.path.join(out, "FREEZE.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....................................................................................................................................................................................................................wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmp5l0jkicr/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpx3monoeo/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpwdj92n_e/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpz79bh_5k/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmph3wk430r/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmpdw1yd1b7/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.wallet/tn10/test_build_spend.py:30: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/e2e_context.json' mode='w' encoding='utf-8'>
+  json.dump(ctx, open(os.path.join(dirpath, "e2e_context.json"), "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/claim.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/control_index.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/control_digests.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/seal.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/image.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/test_build_spend.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/control_id.hex' mode='w' encoding='utf-8'>
+  open(os.path.join(dirpath, n + ".hex"), "w").write(binascii.hexlify(v).decode())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+wallet/tn10/build_spend.py:92: ResourceWarning: unclosed file <_io.TextIOWrapper name='$TMPDIR/tmppl5aoazx/e2e_context.json' mode='r' encoding='utf-8'>
+  ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............................................................
+----------------------------------------------------------------------
+Ran 397 tests in 4.629s
+
+OK
+pinned tok shape=final hash=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+wrote $TMPDIR/tmpy3kvblql/pins.json  checksum a5d6b3a81143488e8069c5bb55cb574be8f84d34b501d749117d81c03844b0bf
+wrote tn10-live-prep/live-plan.json
+audit freeze: 44 files -> tn10-live-prep/audit-freeze
+wrote $TMPDIR/tmpnpakegph/v.json (16 cases)

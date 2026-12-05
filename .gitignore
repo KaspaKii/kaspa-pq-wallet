@@ -1,0 +1,27 @@
+.DS_Store
+__pycache__/
+*.pyc
+target/
+**/target/
+proof-export/
+*.local.*
+.venv/
+
+# TESTNET-10 funding keys. Never committed, never leave the machine.
+wallet/tn10/keys/
+keys/
+
+# Local run artefacts (regenerable; not source)
+tn10-dryrun/
+tn10-live-prep/
+velocity.jsonl
+audit.jsonl
+pending.jsonl
+auth.jsonl
+addressbook.json
+kns.json
+pins.json
+pins.sha256
+policy.json
+spend.json
+*.pqbak

@@ -1,0 +1,264 @@
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture.rs (probe 104 B, full redeem 158 B)
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture_token.rs
+journal digest 3ff9296b85843eee1685b1de910b46b0e0b80d410527bf195d1ac32b5fde6c84
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture_v2.rs
+  vault redeem 280 B, staging redeem 323 B, tier delay 4320, journal 226 B
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture_pathb.rs (bound v1 redeem 219 B, bound v2 vault script 341 B)
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture_staging.rs (staging redeem 295 B, vault script 294 B, v1 redeem 223 B)
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture_pathb.rs (bound v1 redeem 219 B, bound v2 vault script 341 B)
+wrote /tmp/rk-v210-pOfsIk/crypto/txscript/tests/fixture_pathb_receipts.rs (real Path A beside bound Path B 219 B, real UNVAULT beside bound RECOVER 341 B)
+rusty-kaspa: rk-v210-pOfsIk
+running: token_spend_conformance sighash_conformance pqvault_v2_conformance pathb_bound_conformance staging_bound_conformance pqvault_conformance witness_control_conformance tn10_anchor_conformance v2_anchor_conformance pathb_bound_receipts_conformance
+   Compiling kaspa-txscript v2.1.0 (/private/tmp/rk-v210-pOfsIk/crypto/txscript)
+warning: constant `JOURNAL_DIGEST_HEX` is never used
+  --> crypto/txscript/tests/fixture_e2e.rs:13:11
+   |
+13 | pub const JOURNAL_DIGEST_HEX: &str = "13f253a3037723855a8b744dc8b22c50ed7f4e269e8f1325b51bcf5520e45769";
+   |           ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `DELAY` is never used
+  --> crypto/txscript/tests/fixture_v2_anchor.rs:13:11
+   |
+13 | pub const DELAY: u64 = 600;
+   |           ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `REDEEM_HEX` is never used
+  --> crypto/txscript/tests/fixture_e2e.rs:11:11
+   |
+11 | pub const REDEEM_HEX: &str = "636bb4010288210136c160ed1d2026adb1528ddaf415b63ee48fdf7dafd156c370846a9fa6cfa1c4b9ba7eb9bba87eb9bea87e...
+   |           ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `JOURNAL_DIGEST_HEX` is never used
+  --> crypto/txscript/tests/fixture_v2.rs:22:11
+   |
+22 | pub const JOURNAL_DIGEST_HEX: &str = "070eb0e9c20ec777b1488cfefc30c8a01495be1e972b1940205a17599613bca6";
+   |           ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `JOURNAL_DIGEST_HEX` is never used
+  --> crypto/txscript/tests/fixture_token.rs:19:11
+   |
+19 | pub const JOURNAL_DIGEST_HEX: &str = "3ff9296b85843eee1685b1de910b46b0e0b80d410527bf195d1ac32b5fde6c84";
+   |           ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CONTROL_ID_IN_WITNESS` is never used
+  --> crypto/txscript/tests/fixture_e2e.rs:17:11
+   |
+17 | pub const CONTROL_ID_IN_WITNESS: bool = true;
+   |           ^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `UNLOCK_A_HEX` is never used
+  --> crypto/txscript/tests/fixture_e2e.rs:12:11
+   |
+12 | pub const UNLOCK_A_HEX: &str = "20adaf3726059995945870bed8c33979758b49dcedae13dd7c1ed9cb9b206afef604010000004d00010d79bc33b4760b4783...
+   |           ^^^^^^^^^^^^
+
+warning: constant `JOURNAL_DIGEST_HEX` is never used
+  --> crypto/txscript/tests/fixture_e2e.rs:13:11
+   |
+13 | pub const JOURNAL_DIGEST_HEX: &str = "13f253a3037723855a8b744dc8b22c50ed7f4e269e8f1325b51bcf5520e45769";
+   |           ^^^^^^^^^^^^^^^^^^
+
+warning: constant `EXPECTED_JOURNAL_DIGEST_HEX` is never used
+  --> crypto/txscript/tests/fixture.rs:18:11
+   |
+18 | pub const EXPECTED_JOURNAL_DIGEST_HEX: &str = "cd25be9722f5bb98e92db754e978af9c21810c492d54551e59fcc84f8fdc7e05";
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `UNLOCK_BAD_CONTROL_HEX` is never used
+  --> crypto/txscript/tests/fixture_e2e.rs:18:11
+   |
+18 | pub const UNLOCK_BAD_CONTROL_HEX: &str = "20adaf3726059995945870bed8c33979758b49dcedae13dd7c1ed9cb9b206afef604010000004d00010d79bc33...
+   |           ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `REDEEM_HEX` is never used
+ --> crypto/txscript/tests/fixture_v2_anchor.rs:9:11
+  |
+9 | pub const REDEEM_HEX: &str = "636bb301019db401019d76b0a822020141842b24df0bbb9573da805d1e9bf88e2e18cb89319d877c8e6e15ec892f3c6c0101b9b...
+  |           ^^^^^^^^^^
+
+warning: constant `UNLOCK_HEX` is never used
+  --> crypto/txscript/tests/fixture_v2_anchor.rs:10:11
+   |
+10 | pub const UNLOCK_HEX: &str = "2082b45124b2995ef5141c7c65e70be46da58b4c60601dc3d9a76cb4a56432191704010000004d00010d79bc33b4760b4783cb...
+   |           ^^^^^^^^^^
+
+warning: constant `UNLOCK_BAD_CONTROL_HEX` is never used
+  --> crypto/txscript/tests/fixture_v2_anchor.rs:11:11
+   |
+11 | pub const UNLOCK_BAD_CONTROL_HEX: &str = "2082b45124b2995ef5141c7c65e70be46da58b4c60601dc3d9a76cb4a56432191704010000004d00010d79bc33...
+   |           ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `DELAY` is never used
+  --> crypto/txscript/tests/fixture_v2_anchor.rs:13:11
+   |
+13 | pub const DELAY: u64 = 600;
+   |           ^^^^^
+
+warning: `kaspa-txscript` (test "token_spend_conformance") generated 1 warning
+warning: `kaspa-txscript` (test "v2_anchor_conformance") generated 1 warning
+warning: `kaspa-txscript` (test "tn10_anchor_conformance") generated 3 warnings (1 duplicate)
+warning: `kaspa-txscript` (test "pathb_bound_receipts_conformance") generated 9 warnings (2 duplicates)
+warning: `kaspa-txscript` (test "witness_control_conformance") generated 1 warning
+warning: `kaspa-txscript` (test "pqvault_conformance") generated 4 warnings (3 duplicates)
+warning: `kaspa-txscript` (test "pqvault_v2_conformance") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 28.88s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pathb_bound_conformance.rs (target/release/deps/pathb_bound_conformance-8b44ccde0232a97a)
+
+running 9 tests
+test pb1_bound_path_b_pays_pinned_destination_at_lock_time ... ok
+test pb2_bound_path_b_to_any_other_output_fails ... ok
+test pb3_bound_path_b_negatives ... ok
+test pb4_legacy_unbound_still_spends_and_is_redirectable ... ok
+test pb5_timestamp_horizon ... ok
+test pb6_residual_covenant_tag_on_the_pinned_output ... ok
+test pv1_bound_v2_recover_pays_pinned_destination ... ok
+test pv2_bound_v2_recover_negatives ... ok
+test pv3_legacy_v2_recover_still_spends_and_is_redirectable ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pathb_bound_receipts_conformance.rs (target/release/deps/pathb_bound_receipts_conformance-1c429541c0e053b9)
+
+running 5 tests
+test pr1_negative_tampered_output_still_fails ... ok
+test pr1_real_path_a_unchanged_beside_bound_path_b ... ok
+test pr2_negative_before_valid_from_still_fails ... ok
+test pr2_real_unvault_unchanged_beside_bound_recover ... ok
+test pr3_real_path_a_behind_the_single_input_check ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/pqvault_conformance.rs (target/release/deps/pqvault_conformance-5c181c578935c926)
+
+running 9 tests
+test t2_journal_reconstruction_matches_offchain_digest ... ok
+test t2_negative_wrong_output_amount_fails ... ok
+test t3_negatives ... ok
+test t3_path_b_recovery_succeeds ... ok
+test t4_path_a_reaches_precompile ... ok
+test t5_real_wallet_receipt_path_a_end_to_end ... ok
+test t6_measure_compute_budget ... T6: real Path A upper bound = 25000000 script units = 250000 grams = 2500 compute-budget units
+ok
+test t7_zero_compute_budget_is_rejected ... ok
+test t8_declared_budget_covers_the_measured_bound ... T8: needed 2500 compute-budget units, declaring 2500
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/pqvault_v2_conformance.rs (target/release/deps/pqvault_v2_conformance-2f884211b5f1fd8f)
+
+running 12 tests
+test v2_t1_journal_reconstruction_matches_offchain ... ok
+test v2_t1_negative_before_valid_from_fails ... ok
+test v2_t1_negative_wrong_staging_output_fails ... ok
+test v2_t2_unvault_reaches_precompile ... ok
+test v2_t3_complete_after_delay_succeeds ... ok
+test v2_t3_negative_complete_before_delay_fails ... ok
+test v2_t3_negative_complete_wrong_destination_fails ... ok
+test v2_t4_negative_veto_below_threshold_fails ... ok
+test v2_t4_negative_veto_cannot_redirect_funds ... ok
+test v2_t4_veto_immediate_to_cold_succeeds ... ok
+test v2_t5_negative_recovery_before_horizon_fails ... ok
+test v2_t5_vault_recovery_m_of_n_succeeds ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sighash_conformance.rs (target/release/deps/sighash_conformance-fe36b482d48a84e1)
+
+running 6 tests
+test non_contextual_masses_match_python ... rust compute=474134 transient=893656 | py compute=474134 transient=893656
+ok
+test serialized_size_matches_python ... v1 sig=0 outs=[34, 34]: rust=252 py=252
+v0 sig=0 outs=[34, 34]: rust=250 py=250
+v1 sig=223000 outs=[34, 34]: rust=223252 py=223252
+v1 sig=100 outs=[34]: rust=300 py=300
+ok
+test sighash_v0_matches_python ... rust v0 = 86d9e21676ab1325b69df62757163f8b0616ee72038edf39b643e561dc7eea70
+py   v0 = 86d9e21676ab1325b69df62757163f8b0616ee72038edf39b643e561dc7eea70
+ok
+test sighash_v1_matches_python ... rust v1 = 570d8e6cacfd6eba2c322a3a0d4cb7b0dc59f46ac5b6126141f9b2864430c286
+py   v1 = 570d8e6cacfd6eba2c322a3a0d4cb7b0dc59f46ac5b6126141f9b2864430c286
+ok
+test storage_mass_matches_python ... one_in_two_out: rust=659 py=659
+one_in_many_dust: rust=5000000000 py=5000000000
+three_in_two_out: rust=0 py=0
+two_in_two_out: rust=0 py=0
+big_spk_plurality: rust=36 py=36
+consolidation: rust=0 py=0
+ok
+test versions_actually_differ ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/staging_bound_conformance.rs (target/release/deps/staging_bound_conformance-473a53cfcd04efea)
+
+running 7 tests
+test pa_v1_path_a_takes_one_input ... ok
+test sc1_bound_complete_after_delay ... ok
+test sc2_bound_complete_refuses_a_merge ... ok
+test su1_unvault_with_the_staging_redeem_reaches_the_precompile ... ok
+test su2_unvault_with_a_wrong_staging_redeem_fails_first ... ok
+test sv1_bound_veto_to_cold ... ok
+test sv2_bound_veto_negatives ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tn10_anchor_conformance.rs (target/release/deps/tn10_anchor_conformance-83d8609d52f972ec)
+
+running 5 tests
+test a1_real_spend_verifies ... ok
+test a2_negative_altered_output_amount_fails ... ok
+test a3_negative_redirected_output_fails ... ok
+test a4_engine_does_not_enforce_the_declared_budget ... ok
+test a5_declared_budget_covers_the_measured_requirement ... A5: measured 2500 compute-budget units, declaring 2500
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/token_spend_conformance.rs (target/release/deps/token_spend_conformance-d61b6b227b5a9257)
+
+running 6 tests
+test t1_journal_reconstruction_matches ... ok
+test t2_output_tamper_fails ... ok
+test t3_wrong_input_count_fails ... ok
+test t4_zero_covenant_id_fails ... ok
+test t5_covenant_id_mismatch_fails ... ok
+test t6_token_input_spk_tamper_fails ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/v2_anchor_conformance.rs (target/release/deps/v2_anchor_conformance-1fa3a61776351021)
+
+running 6 tests
+test b1_real_v2_unvault_verifies ... ok
+test b2_negative_wrong_staging_script_fails ... ok
+test b3_negative_altered_staging_amount_fails ... ok
+test b4_negative_before_valid_from_fails ... ok
+test b5_negative_extra_output_fails ... ok
+test b6_negative_invented_control_id_fails ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/witness_control_conformance.rs (target/release/deps/witness_control_conformance-bfc3a68c1044e524)
+
+running 3 tests
+test w0_fixture_is_actually_the_witness_form ... ok
+test w1_witness_supplied_control_id_verifies ... ok
+test w2_witness_cannot_choose_its_own_control_id ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

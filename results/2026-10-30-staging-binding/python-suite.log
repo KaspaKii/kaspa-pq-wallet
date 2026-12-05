@@ -1,0 +1,6 @@
+== python3 -m unittest discover -s wallet -p 'test_*.py' -t .   (Python 3.15.0)
+Ran 381 tests in 7.864s
+OK
+== python3 -m unittest discover -s spikes/wots -p 'test_*.py'
+Ran 13 tests in 31.202s
+OK

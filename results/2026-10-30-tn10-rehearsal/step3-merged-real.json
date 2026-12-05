@@ -1,0 +1,107 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-31T08:32:41Z",
+      "daa_at_submit": 611007183,
+      "expect": "rejected",
+      "fee_sompi": 300000000,
+      "label": "1. merged two-input spend, real receipt on input 0, small witness on input 1",
+      "model_gate": "refused: compute mass 726479 exceeds the per-block limit 500000 (lower the declared compute budget or shrink the transaction)",
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 444a93527b4958bb5dfd4f9a7530117ba8eb37cf41ea897a360d36cde3cfb3ce: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 2500,
+            "outpoint": "3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0",
+            "signature_script_bytes": 223228
+          },
+          {
+            "compute_budget": 10,
+            "outpoint": "2b80db77cff0ca9b028838ea26010dac3caab43cf6c216486f9af92ca22a4d3c:0",
+            "signature_script_bytes": 225
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 200000000
+          },
+          {
+            "value": 200000000
+          }
+        ]
+      }
+    },
+    {
+      "as_expected": true,
+      "at": "2026-10-31T08:32:41Z",
+      "compute_budget": 2500,
+      "confirmed_after_s": 1.5,
+      "confirmed_in_utxo_set": true,
+      "daa_at_submit": 611007183,
+      "expect": "accepted",
+      "fee_sompi": 100000000,
+      "label": "2. the same receipt, one input (control)",
+      "mempool_entry": "gone before the query (already mined): getMempoolEntry error: {'code': 0, 'message': 'Transaction 8208873e96ec7314727c49bb6ca4f3c9cba171fe6c1e28ae07141dd49d523884 not found', 'data': None}",
+      "model": {
+        "model": {
+          "compute": 474200,
+          "normalized": 474200,
+          "size": 223480,
+          "storage": 8000,
+          "transient": 893920
+        },
+        "model_min_fee": 47420000
+      },
+      "node_reported": {
+        "mass": 8000,
+        "verbose": {
+          "blockTime": 1793435562671,
+          "computeMass": 474200
+        }
+      },
+      "redeem_bytes": 222,
+      "result": "ACCEPTED",
+      "second_utxo_untouched": true,
+      "sig_script_bytes": 223228,
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 2500,
+            "outpoint": "3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0",
+            "signature_script_bytes": 223228
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 200000000
+          },
+          {
+            "value": 200000000
+          }
+        ]
+      },
+      "txid": "8208873e96ec7314727c49bb6ca4f3c9cba171fe6c1e28ae07141dd49d523884"
+    }
+  ],
+  "descriptor_flags": {
+    "path_a_single_input": true,
+    "recovery_address": "kaspatest:qqup26nmx9kde3dz3xhxjwhwfqnqsr4l4vn2q0lcy2kfpc5pl806q0dktdng3",
+    "recovery_max_fee": 100000000
+  },
+  "step": "3: merged spend retest with a real receipt",
+  "utxo0": {
+    "amount_sompi": 500000000,
+    "outpoint": "3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0"
+  },
+  "utxo1": {
+    "amount_sompi": 200000000,
+    "outpoint": "2b80db77cff0ca9b028838ea26010dac3caab43cf6c216486f9af92ca22a4d3c:0"
+  },
+  "vault_address": "kaspatest:pqmrc74m3chm3lhua3myy7cx4tafqetc93n2sczj53dwnmnc9nt4ks4x42u2e"
+}

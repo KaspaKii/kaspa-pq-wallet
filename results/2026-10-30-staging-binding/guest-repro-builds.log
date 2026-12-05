@@ -1,0 +1,21 @@
+== build A, nonce repro-A-1793380295, 2026-10-30T17:11:35Z
+exit 0 after 313 s
+pub const PQ_WALLET_GUEST_ID: [u32; 8] = [278801540, 3680184011, 3907580403, 617869932, 1974042079, 1463182777, 3698207673, 2614678145];
+pub const PQ_WALLET_GUEST_V2_ID: [u32; 8] = [1613301608, 659682417, 4168873204, 404346966, 4191693320, 2470224556, 1367438486, 2739702167];
+== build B, nonce repro-B-1793380608, 2026-10-30T17:16:48Z
+exit 0 after 310 s
+pub const PQ_WALLET_GUEST_ID: [u32; 8] = [278801540, 3680184011, 3907580403, 617869932, 1974042079, 1463182777, 3698207673, 2614678145];
+pub const PQ_WALLET_GUEST_V2_ID: [u32; 8] = [1613301608, 659682417, 4168873204, 404346966, 4191693320, 2470224556, 1367438486, 2739702167];
+done 0
+
+== build A, last lines
+   Compiling methods v0.1.0 (<worktree>/prover/methods)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5m 12s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+== build B, last lines
+   Compiling methods v0.1.0 (<worktree>/prover/methods)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5m 09s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

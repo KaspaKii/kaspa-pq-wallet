@@ -1,0 +1,729 @@
+{
+ "tiers": [
+  [
+   1000000000000,
+   2,
+   360
+  ],
+  [
+   10000000000000,
+   3,
+   4320
+  ],
+  [
+   9223372036854775807,
+   5,
+   17280
+  ]
+ ],
+ "veto_n": 3,
+ "veto_m": 2,
+ "veto_root": "a0fd9f20f3dcee98064f206879b7afa3015516f528a87d6937299b7f5cc7b6dc",
+ "table_id": "b04e04558ec54c13a4c4b48c661b47cbe0a5753fc954a513cf59717b0a3d407a",
+ "txid": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "index": 3,
+ "valid_from": 470000100,
+ "valid_until": 470009000,
+ "context": "9ddbce7a617099892b8e5eca7d2bb766ee786fc4f0e3d2a90cc608b500a646a7",
+ "fixed_pk_hashes": [
+  "084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5",
+  "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+  "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+  "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+  "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71"
+ ],
+ "fixed_policy_hash": "0006ddcc0e398284da03ba20d2a37c53ff1a6fe72a86cea43dd4cab89fc7e3cf",
+ "fixed_policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+ "fixed_policy_unvault_fee_cap": 1000000000,
+ "fixed_policy_staging_fee_cap": 100000000,
+ "cases": [
+  {
+   "name": "bound staging at row 3, 2-of-5 for tier 0",
+   "expect": "ok",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20feffd810b0cb8c572a9b81c01da0c640b5442ef9210b88e1a542846851d8df2f87",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "row 1023, the last row",
+   "expect": "ok",
+   "amount": 500000000000,
+   "veto_index": 1023,
+   "veto_hashes": [
+    "ea6c13ec34e5d4b0aefae98b2c2a2be406735ab5b609478a4983c1f036bbdd27",
+    "61599a5222545ad97ae35af94df221744eccd40ab7d502d3991c6ce4ae2d8d57",
+    "6fcdc63c7c21374a186dd093884104962d6d239efbc206c656747c537b8aa07c"
+   ],
+   "veto_path": [
+    "f3643b92777559d363d1421d9b9f0f32eb046f1eb1906271f6160dd95bb2e136",
+    "1ef4b21c6e3127392cd04b15ea3b155fe25ebe1490d77ca8f326d290471bfbbe",
+    "8bc85ea4fe8147502888fd2ab47c4219e518b3aca10fcaa795af2ceb1554292d",
+    "eba085bb62bbd5d674ba379f7bb88db4c8335b96907aaf0c2c4c2c8bbf03d1b7",
+    "eaf5a66785ed2f020608a7557cd4ece61940eebf1923e4064fac745bc3e71bc8",
+    "0604f793abee63e48ae361dd57f10a88e3a34a4fddb6ed5d49356f24a288d643",
+    "da91981ca0110e194092188a6e223dcf2b160e72a2fca44dcf141dd119b72d8d",
+    "f12973c6600ffb36e45d6e4e3c8062cc8991289ace79535ed2ca54de9046828e",
+    "3f8a42dbde5729a0a119458175c9ee353206cb4847950fa92832b2f226f1c360",
+    "45f04cc23c5b8531582995e1e805e1366b4342847d27f647f864b441e5f2f47b"
+   ],
+   "staging_spk": "0000aa2001aed929dba206ee17d09561acc958ed6bd8c5cc26fcfe8144fd76606a14718187",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "top tier with 5 signatures",
+   "expect": "ok",
+   "amount": 50000000000000,
+   "veto_index": 7,
+   "veto_hashes": [
+    "fb4b348e7e21926d73dc70a902ca9ab7d10981a99fe5b1accbebca4dd70ff034",
+    "d1410900bdf294035b3c6a9e734f63bb7b6ed68477ef0ae16e522cfbff3050aa",
+    "c2bab0244bbddd247f134f2e3fc52446eb02d1bc5039e2d22cf6681b23febb3d"
+   ],
+   "veto_path": [
+    "bc5a6cca370444a7e989dba7d5624261adec4a8a51962ca6ca8806a1fdb1ad0d",
+    "cb67dec58db10786d4526f6f2bad5977ac9e76105dfbbbaeb18f5b75e295c8eb",
+    "e531061dbbc5ae19ec254548305b133335662b5dd6b47c194f8e5005d0de96af",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20f3bd8826e4d0cbedf04c891e053f8ad0d72535dcd54f790e6cefa2b30821a7e087",
+   "staged": 49999900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     24999949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     12499975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     12499975000000
+    ]
+   ],
+   "signers": 5,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "fees exactly at both caps",
+   "expect": "ok",
+   "amount": 500000000000,
+   "veto_index": 5,
+   "veto_hashes": [
+    "a4bb109456abb31047f6f875219dac6567a38a96a53774cb35813c3c8630500f",
+    "60167ce939b59ada1ba9c87dd72060ddafd5960b0f99db5c08bafa6f946ae47c",
+    "04a03f27666f7535279e6cd0c922a236d06cc46c5c2076b36f04ce4fca0c3d4b"
+   ],
+   "veto_path": [
+    "f33afeb8c18d15545d0241a12ab3dd207e4403311208a20c383819b0b1490cb8",
+    "cd830f7c9b5607a246ef97c2b3f74160127bc2ea2075bd9527550ef9982abf5f",
+    "e531061dbbc5ae19ec254548305b133335662b5dd6b47c194f8e5005d0de96af",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20555948fd67da9d31c59f598accc9fb435fc29be793ce1bcaa6599c487b83c47887",
+   "staged": 499000000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249400000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124750000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124750000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "top tier with 2 signatures (tier enforcement)",
+   "expect": "reject",
+   "amount": 50000000000000,
+   "veto_index": 7,
+   "veto_hashes": [
+    "fb4b348e7e21926d73dc70a902ca9ab7d10981a99fe5b1accbebca4dd70ff034",
+    "d1410900bdf294035b3c6a9e734f63bb7b6ed68477ef0ae16e522cfbff3050aa",
+    "c2bab0244bbddd247f134f2e3fc52446eb02d1bc5039e2d22cf6681b23febb3d"
+   ],
+   "veto_path": [
+    "bc5a6cca370444a7e989dba7d5624261adec4a8a51962ca6ca8806a1fdb1ad0d",
+    "cb67dec58db10786d4526f6f2bad5977ac9e76105dfbbbaeb18f5b75e295c8eb",
+    "e531061dbbc5ae19ec254548305b133335662b5dd6b47c194f8e5005d0de96af",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20f3bd8826e4d0cbedf04c891e053f8ad0d72535dcd54f790e6cefa2b30821a7e087",
+   "staged": 49999900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     24999949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     12499975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     12499975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "legacy staging shape is never authorized",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa2045735caa6a1d7346bc9c95f21004c5982b39aff095276d5f945cc7aed0aae06487",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "row 3 hashes with row 4's path",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "d448c763175e59b99bcb55745e1043a99ae4e85328796d487ea0d7d24a9b60a0",
+    "cd830f7c9b5607a246ef97c2b3f74160127bc2ea2075bd9527550ef9982abf5f",
+    "e531061dbbc5ae19ec254548305b133335662b5dd6b47c194f8e5005d0de96af",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20feffd810b0cb8c572a9b81c01da0c640b5442ef9210b88e1a542846851d8df2f87",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "row 3 hashes claimed as row 4",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 4,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20eafaee5946dcc547eb6cc2cef4722b9378bcf7365b8b78b507c1147a5d913fc987",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "a veto set of the quorum's own (WC-RT-67)",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "2ea6dc45149245e253fbf730aa362b0460907cea286850b1ebcf4c95f61e3bef",
+    "4a86925a1df3e6a93e5d4973aff8970eae00dc6293880f3303173ccbc5497ff3",
+    "b3bf22d07ecf705819a0487f60e25738221ad1d8416fe44e227f4244b43fbb30"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20737beda46a2d7a3d0066c9144a5d3ccfdf64b81d093904901b4ff73c50711c4187",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "a cold script of the quorum's own (WC-RT-67)",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa200bafedbf044b553eb2f46c4afe89e442f61f5bf7540c0e3ef18e02e7e9cd64db87",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "a staging fee cap the policy did not set",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20d80f421010203db57584a8cf422bd3d648f0adbdcac4953c8080a01460dfc02487",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "unvault fee one sompi over its cap (S-2)",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa203015a4eae1fbe601bfdbd170a85f476c0b26c4a53cf3109317692f3dc1d6b9e187",
+   "staged": 498999999999,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249499000001
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124749999999
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124749999999
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "completion fee one sompi over its cap (S-6)",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20595dd79cee154abddb56256f6f2a7b3b106f97d039a8dc7f41644dc1c715cfdd87",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249849999999
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "policy staging fee cap below the floor",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20ebf6169d431bbb27602aade1ae89461b05bd6776593177db44ec96c23e3bc73387",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 9999999,
+   "policy_unvault_fee_cap": 1000000000
+  },
+  {
+   "name": "policy unvault fee cap below the floor",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa20feffd810b0cb8c572a9b81c01da0c640b5442ef9210b88e1a542846851d8df2f87",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "0000aa20c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c087",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 99999999
+  },
+  {
+   "name": "non-standard cold script",
+   "expect": "reject",
+   "amount": 500000000000,
+   "veto_index": 3,
+   "veto_hashes": [
+    "4f4fd40a8521f99eb21cf23e4d56939360dc8eb191c339babb85d0dc84edf433",
+    "b2a4f26904cd5cd29cbe5b1da7e5197980b414da6397da3d8638017715a9e160",
+    "7b0e8f1b2abd374c9f40689d67314bef7e72404dc9b300a4b163731f41a609c8"
+   ],
+   "veto_path": [
+    "e96a0d0b9814f8453c2b20b0ea89cdcf072710f125e3a097ee0d302ea8b2dcfa",
+    "fafcdbdd657951b8378bc8c8d973f6faca0d78906d85564a2d8f0fc1b1611d27",
+    "06571ac15d32a8a84258fc2a60823b8daa904d54655dacbaef3a9d238ebf24de",
+    "028ab369739c64d26f3ed5bd37679e18627cabbf823b1f7e91b25c2a6a6bb539",
+    "26dfb3c4afb279185a939817c666bd0094b6cd15f42570d9f9076143677157d3",
+    "be24b7eff6e4ef563f269effa3b3763fe3325fc8a2a1ca657cd71977fddbc78e",
+    "b47cce31157326dc74ec76500b9550d1d1fa859e0890ad9bec86b574f05727e1",
+    "6db5f95f171fff7b4ffd77b034a6970e0106fb7b979edfe7b7553a54290bc902",
+    "509fbf6e51c129011702e3708392f3f3f863aa9e2d5fb9aa87a24bda626820a9",
+    "208940e6a35a7a29ae5fc221986cc18e2e5f59126533cbeec081d5a4356dc191"
+   ],
+   "staging_spk": "0000aa2057f827e58eac28859fca2001e18ebbff94f4409aee72ba76f3fa94b86e38f3ea87",
+   "staged": 499900000000,
+   "dests": [
+    [
+     "0000aa20a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a087",
+     249949000000
+    ],
+    [
+     "0000aa20a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a187",
+     124975000000
+    ],
+    [
+     "0000aa20a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a287",
+     124975000000
+    ]
+   ],
+   "signers": 2,
+   "policy_cold_spk": "000051",
+   "policy_staging_fee_cap": 100000000,
+   "policy_unvault_fee_cap": 1000000000
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "network": "testnet-10",
+  "mainnet_enabled": false,
+  "max_vault_spend_sompi": 1000000000,
+  "max_token_spend_carrier_sompi": 1000000000,
+  "max_compound_inputs": 80,
+  "require_review_hash": true,
+  "require_pins": true,
+  "require_dual_krc20": true,
+  "require_engine_gate": true,
+  "allow_krc20_spend": false,
+  "min_backup_kdf": "scrypt",
+  "require_device_auth": true,
+  "min_auth_level": "pin",
+  "session_ttl_seconds": 900,
+  "require_velocity": true,
+  "velocity_max_events": 10,
+  "velocity_log": "velocity.jsonl"
+}

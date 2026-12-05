@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-30T19:07:20Z",
+      "daa_at_submit": 610523949,
+      "expect": "rejected",
+      "fee_sompi": 10000000,
+      "label": "J1. one input, selector + redeem only",
+      "model": {
+        "compute": 1785,
+        "normalized": 1785,
+        "size": 425,
+        "storage": 40,
+        "transient": 1700
+      },
+      "model_gate": "pass",
+      "model_min_fee": 178500,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction d8a1699d3a0131265e9935c125155fd7c5c2f3871f56b6f59c557008c5626f52: failed to verify the signature script: opcode requires at least 1 but stack has only 0', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0",
+            "signature_script_bytes": 225
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 490000000
+          }
+        ]
+      }
+    },
+    {
+      "as_expected": true,
+      "at": "2026-10-30T19:07:20Z",
+      "daa_at_submit": 610523949,
+      "expect": "rejected",
+      "fee_sompi": 10000000,
+      "label": "J2. two inputs, selector + redeem each",
+      "model": {
+        "compute": 5064,
+        "normalized": 5064,
+        "size": 704,
+        "storage": 0,
+        "transient": 2816
+      },
+      "model_gate": "pass",
+      "model_min_fee": 506400,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 71a749232679fe2565dc3c9d80a3e601a6dbcd7bdf1bc5c812aedf2f3e6c5d29: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0",
+            "signature_script_bytes": 225
+          },
+          {
+            "compute_budget": 10,
+            "outpoint": "2b80db77cff0ca9b028838ea26010dac3caab43cf6c216486f9af92ca22a4d3c:0",
+            "signature_script_bytes": 225
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 690000000
+          }
+        ]
+      }
+    }
+  ],
+  "step": "3: merged-spend attribution (junk witness pair)",
+  "vault": "kaspatest:pqmrc74m3chm3lhua3myy7cx4tafqetc93n2sczj53dwnmnc9nt4ks4x42u2e",
+  "witness": "selector OP_1 + redeem only (225 B), compute budget 10 per input"
+}

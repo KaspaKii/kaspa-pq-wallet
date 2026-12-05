@@ -1,0 +1,132 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-30T18:13:32Z",
+      "daa_at_submit": 610491606,
+      "destination": "kaspatest:pzjywjnta3a0ejkj92n3r3w4zzq4f8n2x3ualf854tyfyvevlmzq7nlc4jdyk",
+      "expect": "rejected",
+      "fee_sompi": 1000000,
+      "label": "1. third-party redirect (fee 0.01 KAS)",
+      "model": {
+        "compute": 1829,
+        "normalized": 1829,
+        "size": 459,
+        "storage": 11,
+        "transient": 1836
+      },
+      "model_gate": "pass",
+      "model_min_fee": 182900,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 5bba3453d49cc78ac20ee24bbc2e72c18a6b00c3bcf9476eb7cbe5abd052090c: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "490bf1b7cf30a9567588f32a590e2048120d3f868f43f5b1a36d83b901e44842:0",
+            "signature_script_bytes": 258
+          }
+        ],
+        "lock_time": 610491599,
+        "outputs": [
+          {
+            "value": 299000000
+          }
+        ]
+      },
+      "unlock_bytes": 258
+    },
+    {
+      "as_expected": true,
+      "at": "2026-10-30T18:13:32Z",
+      "daa_at_submit": 610491606,
+      "destination": "kaspatest:qqup26nmx9kde3dz3xhxjwhwfqnqsr4l4vn2q0lcy2kfpc5pl806q0dktdng3",
+      "expect": "rejected",
+      "fee_sompi": 100000001,
+      "label": "2. pinned destination, fee = cap + 1 sompi",
+      "model": {
+        "compute": 1818,
+        "normalized": 1818,
+        "size": 458,
+        "storage": 1667,
+        "transient": 1832
+      },
+      "model_gate": "pass",
+      "model_min_fee": 181800,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 4e92f8d0b893c10664a77f416c9336f7e2c9143eaed5d28be027adfa0443dcd1: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "490bf1b7cf30a9567588f32a590e2048120d3f868f43f5b1a36d83b901e44842:0",
+            "signature_script_bytes": 258
+          }
+        ],
+        "lock_time": 610491599,
+        "outputs": [
+          {
+            "value": 199999999
+          }
+        ]
+      },
+      "unlock_bytes": 258
+    },
+    {
+      "as_expected": true,
+      "at": "2026-10-30T18:13:32Z",
+      "confirmed_after_s": 1.5,
+      "confirmed_in_utxo_set": true,
+      "daa_at_submit": 610491606,
+      "destination": "kaspatest:qqup26nmx9kde3dz3xhxjwhwfqnqsr4l4vn2q0lcy2kfpc5pl806q0dktdng3",
+      "expect": "accepted",
+      "fee_sompi": 100000000,
+      "label": "3. honest recovery, fee = cap (maximum)",
+      "mempool_entry": "gone before the query (already mined): getMempoolEntry error: {'code': 0, 'message': 'Transaction 22badaf91ae483c2ae8aa0056deadec2cb2faa4b27ccea4966ba27d7ff866dde not found', 'data': None}",
+      "model": {
+        "model": {
+          "compute": 1818,
+          "normalized": 1818,
+          "size": 458,
+          "storage": 1667,
+          "transient": 1832
+        },
+        "model_min_fee": 181800
+      },
+      "redeem_bytes": 222,
+      "result": "ACCEPTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "490bf1b7cf30a9567588f32a590e2048120d3f868f43f5b1a36d83b901e44842:0",
+            "signature_script_bytes": 258
+          }
+        ],
+        "lock_time": 610491599,
+        "outputs": [
+          {
+            "value": 200000000
+          }
+        ]
+      },
+      "txid": "22badaf91ae483c2ae8aa0056deadec2cb2faa4b27ccea4966ba27d7ff866dde",
+      "unlock_bytes": 258
+    }
+  ],
+  "daa_when_horizon_checked": 610491606,
+  "descriptor_fields_used": "address, recovery_address, recovery_lock_daa, recovery_max_fee (no secret is recorded)",
+  "funding_txid": "490bf1b7cf30a9567588f32a590e2048120d3f868f43f5b1a36d83b901e44842",
+  "pinned_recovery_address": "kaspatest:qqup26nmx9kde3dz3xhxjwhwfqnqsr4l4vn2q0lcy2kfpc5pl806q0dktdng3",
+  "recovery_lock_daa": 610491599,
+  "recovery_max_fee_sompi": 100000000,
+  "step": "2: v1 bound Path B on TN10",
+  "vault_address": "kaspatest:ppavjjm7yfa5gzry4s79skazt04d8ejnkqz02wrvm89ynffu0ue9z8vx0h3el",
+  "vault_utxo": {
+    "amount_sompi": 300000000,
+    "outpoint": "490bf1b7cf30a9567588f32a590e2048120d3f868f43f5b1a36d83b901e44842:0"
+  }
+}

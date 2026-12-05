@@ -1,0 +1,22 @@
+{
+  "change_sompi": 200000000,
+  "export_dir": "prover/proof-export/rh-ra",
+  "export_file_bytes_hex_chars": {
+    "claim.hex": 64,
+    "control_digests.hex": 512,
+    "control_id.hex": 64,
+    "control_index.hex": 8,
+    "e2e_context.json": 608,
+    "hashfn.hex": 2,
+    "image.hex": 64,
+    "journal.hex": 64,
+    "seal.hex": 445336
+  },
+  "fee_sompi": 100000000,
+  "input_sompi": 500000000,
+  "outpoint": "3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0",
+  "pay_sompi": 200000000,
+  "step": "3, phase 1: v1 Path A proof",
+  "vault": "kaspatest:pqmrc74m3chm3lhua3myy7cx4tafqetc93n2sczj53dwnmnc9nt4ks4x42u2e",
+  "wall_clock_s_including_cargo_start": 1519.9
+}

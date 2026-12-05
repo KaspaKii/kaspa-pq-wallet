@@ -1,0 +1,50 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-31T08:22:42Z",
+      "daa_at_submit": 611001187,
+      "expect": "rejected",
+      "fee_sompi": 60000000,
+      "input0": "5bc85fb259579ae333a7cb9523c9d7d8c634f300d63b96cf3cdaed20d290843b:0",
+      "input0_sompi": 400000000,
+      "input1": "fdf6756d39c3b1ae456a3c576900b080fa955952b263adfd1fdb82c197a832d1:0",
+      "input1_sompi": 50000000,
+      "label": "two-input COMPLETE (the second input is a small UTXO sent to the staging address)",
+      "model": {
+        "compute": 5170,
+        "normalized": 5170,
+        "size": 810,
+        "storage": 0,
+        "transient": 3240
+      },
+      "model_gate": "pass",
+      "model_min_fee": 517000,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 14c6e44cc952e03af07ac2230df7a2b9f4acb387b5fffe122db987e926642e5a: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "result": "REJECTED",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "5bc85fb259579ae333a7cb9523c9d7d8c634f300d63b96cf3cdaed20d290843b:0",
+            "signature_script_bytes": 278
+          },
+          {
+            "compute_budget": 10,
+            "outpoint": "fdf6756d39c3b1ae456a3c576900b080fa955952b263adfd1fdb82c197a832d1:0",
+            "signature_script_bytes": 278
+          }
+        ],
+        "lock_time": 611001173,
+        "outputs": [
+          {
+            "value": 390000000
+          }
+        ]
+      }
+    }
+  ],
+  "step": "4: two-input COMPLETE (s2-complete-two-input)"
+}

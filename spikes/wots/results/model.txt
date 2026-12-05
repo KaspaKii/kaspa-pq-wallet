@@ -1,0 +1,24 @@
+# python3 spikes/wots/model.py 100, 2026-10-30, SHA-256 only. MODELLED (Python engine
+# model; its unit counts match the v2.1.0 engine exactly in conformance-v2.1.0.txt
+# W1/M1/L1). The Blake2b rows are in this file at commit 2e546c0.
+
+Script units over 100 fresh-key spends per policy (modelled)
+max chain steps one signature can need: 990 (all message digits 0)
+policy                min   median      max  per-step     worst  worstCBU maxres
+sha256 K=1         134811   151726   171481     187.5    241795        24     70
+sha256 K=2         273550   298951   329836     187.6    481875        48    123
+
+LMS layer cost per signer (modelled exactly from the engine model)
+hash     height   leaves  climb units  redeem +B    units + witness +B
+sha256        5       32         3062        396       3874        167
+sha256       10     1024         7478        718       8934        328
+sha256       15    32768        13504       1040      15604        488
+
+Key reuse: work to forge one slot from r leaked signatures (modelled, random oracle)
+log2(1/p) per grinding trial, p exact per sample; one trial = one hash of Q
+  r      min      p01      p10   median      p90  P(<=2^40)  P(<=2^64)
+  1    256.0    256.0    256.0    256.0    256.0     0.0000     0.0000
+  2     27.9     31.7     36.5     61.5     72.9     0.2115     0.5925
+  3     15.4     19.4     23.0     31.3     40.5     0.8795     1.0000
+  4     11.6     13.8     16.4     20.7     27.3     1.0000     1.0000
+  8      5.1      5.7      7.0      8.7     10.7     1.0000     1.0000

@@ -1,0 +1,15 @@
+kaspa-pq-wallet
+Copyright 2026 KiiLabs
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes software developed independently of, but designed to
+interoperate with, the following projects. No code from them is included
+here; see PROVENANCE.md for the full statement.
+
+  - rusty-kaspa (Kaspa full node and consensus), ISC
+  - RISC Zero zkVM and its verifier crates, Apache-2.0
+  - The ML-DSA (FIPS 204) reference specification, public domain
+
+One exception: the prover's anchor module (prover/host/src/lib.rs) is copied
+from the MIT-licensed kcp-pq-anchor crate. See PROVENANCE.md.

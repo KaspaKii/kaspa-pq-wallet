@@ -1,0 +1,22 @@
+{
+  "export_dir": "prover/proof-export/rh-s2",
+  "export_file_bytes": {
+    "claim.hex": 64,
+    "control_digests.hex": 512,
+    "control_id.hex": 64,
+    "control_index.hex": 8,
+    "hashfn.hex": 2,
+    "image.hex": 64,
+    "journal.hex": 64,
+    "seal.hex": 445336,
+    "v2_context.json": 694
+  },
+  "input_sompi": 500000000,
+  "outpoint": "a7dd31559779475631a59eeed922c9e367bed97274baac383f8010b27f4f667b:0",
+  "staging_sompi": 400000000,
+  "step": "4: v2 UNVAULT proof (s2)",
+  "tier_k": 2,
+  "vault": "kaspatest:pzsc5u2zfhvme5c3ym4g2s4jjj07sws6daheda2kj27yrsp3ld5xzwmkkylgl",
+  "veto_row": 1,
+  "wall_clock_s_including_process_start": 1145.2
+}

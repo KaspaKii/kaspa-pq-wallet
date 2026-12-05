@@ -1,0 +1,11 @@
+policy:        2-of-3
+policy_hash    = 66541e3cdf9360e99edb2bea96e0c460891890b4678af444824bcfbd8fc7b7b2
+binding:       outpoint 3472d071b1f4459a7c3f5091bd1d3f26cfbc60248ae29a1ddb4e2cb0ecddeeff:0, in 500000000 sompi,
+               out0 200000000, out1 200000000, fee 100000000
+journal_digest = c6ed00f06abe873d48609a0bb48dd14436221d26508a5c7493c2765a3477ed65
+Proving 2-of-3 ML-DSA-44 threshold (composite STARK)...
+  composite: 1317.3s
+  committed journal == host preimage
+Compressing to succinct...
+  succinct: 202.3s
+  tag-0x21 fields + e2e_context.json -> proof-export/rh-ra/

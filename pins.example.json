@@ -1,0 +1,19 @@
+{
+  "final": {
+    "kcc20-final-v1": {
+      "template_hash_hex": "REPLACE_WITH_ARTIFACT_TEMPLATE_HASH",
+      "prefix_len": 0,
+      "suffix_len": 0,
+      "notes": "Pin the Final KCC-20 artifact before any token spend"
+    }
+  },
+  "legacy": {
+    "kcc20-legacy-silverscript": {
+      "template_hash_hex": "REPLACE_WITH_LEGACY_TEMPLATE_HASH",
+      "prefix_len": 0,
+      "suffix_len": 0,
+      "notes": "silverscript kcc20.sil four-field example"
+    }
+  },
+  "draft": {}
+}

@@ -1,0 +1,28 @@
+[package]
+name = "host"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+methods = { path = "../methods" }
+risc0-zkvm = { version = "^3.0.5" }
+
+# Host-side PQ keygen + signing (the guests only verify, in-zkVM).
+ml-dsa = "0.1"                                    # ML-DSA-44        (FIPS-204)
+slh-dsa = "0.2.0-rc.5"                            # SLH-DSA / SPHINCS+ (FIPS-205)
+fn-dsa = "0.3.0"                                  # FN-DSA / Falcon-512 (FIPS-206 draft)
+getrandom = { version = "0.4", features = ["sys_rng"] }
+# fn-dsa uses rand_core 0.6 traits; OsRng (0.6, getrandom-backed) satisfies them.
+rc6 = { package = "rand_core", version = "0.6", features = ["getrandom"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# tag-0x21 field export (journal = sha256; fields written as hex).
+sha2 = "0.10"
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+# GPU-accelerated proving. Enable the one matching the rig:
+#   cuda  : NVIDIA (CUDA toolkit required)
+# Apple Silicon uses Metal automatically; no feature flag needed there.
+cuda = ["risc0-zkvm/cuda"]

@@ -1,0 +1,5 @@
+Proving 2-of-3 vault spend for proposal (composite STARK)...
+WARNING: proving in dev mode. This will not generate valid, secure proofs.
+WARNING: Proving in dev mode does not generate a valid receipt. Receipts generated from this process are invalid and should never be used in production.
+  committed journal == proposal preimage
+  DEV MODE: logic verified, no succinct fields exported

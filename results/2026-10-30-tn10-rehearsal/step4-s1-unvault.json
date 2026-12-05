@@ -1,0 +1,55 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-30T18:46:37Z",
+      "confirmed_after_s": 1.5,
+      "confirmed_in_utxo_set": true,
+      "daa_at_submit": 610511633,
+      "delay_daa": 600,
+      "expect": "accepted",
+      "fee_sompi": 100000000,
+      "label": "UNVAULT with a real proof (s1-unvault)",
+      "mempool_entry": "gone before the query (already mined): getMempoolEntry error: {'code': 0, 'message': 'Transaction 4133a13ea71a3935cab796f9b057e989bc967ac09d31f6736820f43b9d8ec5a7 not found', 'data': None}",
+      "model": {
+        "compute": 474280,
+        "normalized": 474280,
+        "size": 223910,
+        "storage": 404,
+        "transient": 895640
+      },
+      "model_gate": "pass",
+      "model_min_fee": 47428000,
+      "node_reported": {
+        "mass": 404,
+        "verbose": {
+          "blockTime": 1793385998289,
+          "computeMass": 474280
+        }
+      },
+      "result": "ACCEPTED",
+      "staging_address": "kaspatest:pplqsqjq0msnak0pyrmsymjx43pcrllc7naesc55l2xerfatysqt2zsn6jz8y",
+      "staging_sompi": 450000000,
+      "tier_k": 2,
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 2500,
+            "outpoint": "edd1fb2c8371800f7b421c4a0168ded7f4d8de63f098c101112b208a1e9e0e5d:0",
+            "signature_script_bytes": 223709
+          }
+        ],
+        "lock_time": 610486718,
+        "outputs": [
+          {
+            "value": 450000000
+          }
+        ]
+      },
+      "txid": "4133a13ea71a3935cab796f9b057e989bc967ac09d31f6736820f43b9d8ec5a7",
+      "veto_row": 0
+    }
+  ],
+  "step": "4: v2 UNVAULT (s1-unvault)"
+}

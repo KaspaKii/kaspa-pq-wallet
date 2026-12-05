@@ -1,0 +1,10 @@
+tiers:         [(1000000000000, 2, 600), (10000000000000, 3, 4320), (9223372036854775807, 5, 17280)]
+policy_hash    = d09f30d10a53315e057a3cb48158969cca30e193f378b29b1582a07e60e1288d
+amount 550000000 selects K=2
+journal_digest = d10135be71fc77a15d7d5fe605a599605c595326d9520008ed89eb4227f01dfc
+Proving tiered 2-of-5 ML-DSA-44 (composite STARK)...
+  composite: 2287.6s
+  committed journal == host preimage
+Compressing to succinct...
+  succinct: 170.1s
+  tag-0x21 fields + v2_context.json -> proof-export/rh-s1/

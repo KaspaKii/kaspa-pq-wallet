@@ -1,0 +1,45 @@
+{
+  "all_as_expected": true,
+  "cases": [
+    {
+      "as_expected": true,
+      "at": "2026-10-31T08:21:29Z",
+      "daa_at_submit": 611000442,
+      "expect": "rejected",
+      "fee_sompi": 100000001,
+      "label": "stripped veto: fee = staging fee cap + 1 sompi",
+      "model": {
+        "compute": 1909,
+        "normalized": 1909,
+        "size": 549,
+        "storage": 833,
+        "transient": 2196
+      },
+      "model_gate": "pass",
+      "model_min_fee": 190900,
+      "node_error": "submitTransaction error: {'code': 0, 'message': 'Rejected transaction 0a6f2f4c1e2c1b20246ce7c76e98f092efc86e37f98f66e07a51f47300424564: failed to verify the signature script: script ran, but verification failed', 'data': None}",
+      "outpoint_still_unspent": true,
+      "paid_to_cold_sompi": 299999999,
+      "result": "REJECTED",
+      "staging_fee_cap_sompi": 100000000,
+      "staging_sompi": 400000000,
+      "staging_utxo": "5bc85fb259579ae333a7cb9523c9d7d8c634f300d63b96cf3cdaed20d290843b:0",
+      "tx": {
+        "inputs": [
+          {
+            "compute_budget": 10,
+            "outpoint": "5bc85fb259579ae333a7cb9523c9d7d8c634f300d63b96cf3cdaed20d290843b:0",
+            "signature_script_bytes": 349
+          }
+        ],
+        "lock_time": 0,
+        "outputs": [
+          {
+            "value": 299999999
+          }
+        ]
+      }
+    }
+  ],
+  "step": "4: stripped veto (s2-veto-overcap)"
+}
