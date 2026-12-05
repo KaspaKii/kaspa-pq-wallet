@@ -8,10 +8,21 @@ spend path no signature and no ML-DSA public key appears in the transaction.
 > **Testnet only. No warranty. No insurance.**
 > Do not use this with anything of value.
 
+> **The zk spend path is not sound today.** A RISC Zero advisory affects the
+> verifier that v1 Path A and the v2 unvault rely on. See `SECURITY.md`.
+
 ## Status and limits
 
 Read this before anything else.
 
+- The zk spend path (v1 Path A, v2 UNVAULT) is not sound. RISC Zero advisory
+  GHSA-g6qg-9j8p-7j87 (11 November 2026) lets a prover make a receipt assert
+  any journal; this code pins `risc0-zkvm` 3.0.5, which is affected, and Kaspa
+  has said its tag-0x21 verifier is unsound until a future hard fork. So those
+  branches can be satisfied without the quorum (modelled; no forged spend was
+  attempted). For a v2 vault that includes the delay and the veto: a forged
+  unvault can pay out at once. The recovery and veto paths themselves are
+  hash-preimage scripts and are not affected. Details in `SECURITY.md`.
 - Everything on chain was done on Kaspa testnet-10, with throwaway keys.
   Testnets reset, so on-chain evidence is perishable.
 - The security and red-team records in `docs/` are the project's own

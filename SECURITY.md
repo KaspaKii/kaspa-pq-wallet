@@ -1,5 +1,23 @@
 # Security policy
 
+## Known issue: the zk spend path is not sound
+
+RISC Zero advisory GHSA-g6qg-9j8p-7j87 (critical, published 11 November 2026,
+https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87) lets a
+prover make a receipt assert any image ID and journal under the same control
+root. This code pins `risc0-zkvm` 3.0.5, inside the affected range. Kaspa has
+said that its tag-0x21 verifier, which checks these receipts, is unsound and
+deprecated until a future hard fork repairs it (asserted by Kaspa). It follows
+that the zk branches, v1 Path A and the v2 UNVAULT, can be satisfied without
+the ML-DSA quorum by anyone who runs a prover (modelled from the advisory; no
+forged spend was attempted). v1 Path B, v2 RECOVER and v2 VETO are
+hash-preimage scripts and are not affected, but they do not protect a v2
+vault from a forged unvault: the staging script's shape (its delay, veto set
+and fee cap) is checked inside the guest, not by the vault script, so a forged
+receipt can send a v2 vault's funds straight to any single output (modelled
+from the scripts). Do not fund new vaults until the zk path is sound again.
+Moving these branches to a sound verifier is open work.
+
 ## Status, plainly
 
 **This software carries no warranty and no insurance. It has never held
