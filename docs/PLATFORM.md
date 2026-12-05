@@ -28,7 +28,9 @@ extension and no OS-specific install required for core CLI use.
 - `./pq` or `python3 -m wallet.cli`
 - Touch ID: `pq auth unlock --level biometric` (or `PQ_TOUCHID_HELPER=/path/to/helper`)
 - Backups: Argon2id/scrypt `pq-backup-v2`, mode 0600
-- Keychain: `keyring` package when present
+- Keychain: `keyring` package when present; otherwise one `pq-backup-v2` file
+  at 0600, sealed under a passphrase read from the 0600 file named by
+  `PQ_KEYCHAIN_PASSPHRASE_FILE` (the file backend refuses without one)
 
 ### Windows
 - `python -m wallet.cli` or `py -3 -m wallet.cli`
