@@ -3,7 +3,7 @@
 
 Every builder and submit path should end here. Checks (in order):
   1. network / mainnet policy
-  2. value caps
+  2. value caps, allowed UTC hours, velocity window
   3. review-hash binding (AUD-02)
   4. template pins (AUD-07 / TOKEN_TEMPLATE_UNPINNED)
   5. sighash-all-only (AUD-05)
@@ -68,6 +68,13 @@ def run_gate(*, tx, meta, policy: Policy, network: str,
         except PolicyRefuse as e:
             raise GateRefuse("%s: %s" % (e.code, e))
 
+    try:
+        hours = policy.require_utc_hour()
+        if hours:
+            ok("utc_hours", hours)
+    except PolicyRefuse as e:
+        raise GateRefuse("%s: %s" % (e.code, e))
+
     if policy.data.get("require_review_hash", True):
         if not meta or not meta.get("message_to_sign") or not meta.get("journal_preimage"):
             raise GateRefuse("REVIEW_HASH_MISMATCH: meta lacks bound review (empty meta is not ok)")
@@ -126,9 +133,7 @@ def run_gate(*, tx, meta, policy: Policy, network: str,
         ok("krc20_inventory")
 
     if policy.data.get("require_velocity", False):
-        v = VelocityLog(policy.data.get("velocity_log", "velocity.jsonl"),
-                        max_events=int(policy.data.get("velocity_max_events", 10)),
-                        max_value_sompi=policy.data.get("velocity_max_sompi"))
+        v = VelocityLog.for_policy(policy)
         try:
             v.check(amount_sompi=int(amount_sompi or 0), kind=kind)
             ok("velocity")

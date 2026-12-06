@@ -46,6 +46,22 @@ tx binding digest, broadcast id (when submitting).
 | `require_dual_krc20` | true | KRC-20 dual index |
 | `allow_krc20_spend` | false | KRC-20 is not PQ |
 
+## Hours and velocity
+
+The shipped `policies/energy-desk-default.json` binds `pq vault spend` to both,
+on v1 and SLH-DSA vaults (S1). An SLH-DSA spend has no proof: its hours and
+device session are checked before its request is read, and again at broadcast.
+
+- `windows.allow_utc_hours` is `[start, end)` in UTC: `[7, 20]` allows 07:00
+  to 19:59. It is checked before the proof and again at broadcast, so a proof
+  that finishes outside the window is not sent.
+- The velocity window counts spends the node accepted, in `velocity_log`. A
+  relative path is read from the policy file's folder.
+
+Neither limit applies to `pq send` or to the v2 vault commands. A spend whose
+node reply is lost is not counted, and anyone who can edit the files can reset
+the window.
+
 ## Template pins
 
 Before any token spend: pin the Final KCC-20 artifact template hash in

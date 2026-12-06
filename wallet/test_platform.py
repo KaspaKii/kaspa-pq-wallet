@@ -23,9 +23,12 @@ class TestPlatform(unittest.TestCase):
 
     def test_session_unlock_pin_none_env(self):
         import os, tempfile
+        from wallet.biometric import FileKey
         os.environ["PQ_AUTH"] = "none"
         try:
-            s = DeviceSession(path=os.path.join(tempfile.mkdtemp(), "s.json"))
+            # a throwaway key file: the suite never touches the Keychain
+            key = FileKey(os.path.join(tempfile.mkdtemp(), "session.key"))
+            s = DeviceSession(path=os.path.join(tempfile.mkdtemp(), "s.json"), key=key)
             rec = s.unlock(level="pin", ttl_seconds=300, pin="1234")
             self.assertIn(rec["level"], ("none", "pin", "biometric"))
             s.lock()

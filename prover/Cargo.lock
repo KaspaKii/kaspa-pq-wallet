@@ -2048,6 +2048,7 @@ dependencies = [
 name = "host"
 version = "0.1.0"
 dependencies = [
+ "blake2",
  "fn-dsa",
  "getrandom 0.4.3",
  "hex",

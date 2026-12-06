@@ -61,6 +61,9 @@ def fetch_utxos(ws, address):
             "spk_script": spk_script,
             "daa": int(ue.get("blockDaaScore", 0)),
             "is_coinbase": bool(ue.get("isCoinbase", False)),
+            # A covenant UTXO (a token) names its covenant; plain KAS is None.
+            "covenant_id": (bytes.fromhex(ue["covenantId"])
+                            if ue.get("covenantId") else None),
         })
     out.sort(key=lambda u: -u["amount"])
     return out
@@ -91,15 +94,18 @@ def select(utxos, needed):
 
 
 def build_signed(secret, our_spk, chosen, outputs, fee):
-    """outputs: list of (script_bytes, spk_version, value). Returns a signed Tx.
+    """outputs: list of (script_bytes, spk_version, value[, covenant]), where
+    covenant is (authorizing_input, covenant_id32) or None. The covenant is
+    signed (v1 sighash) and sent (to_rpc) as given. Returns a signed Tx.
 
     Everything is re-checked here, at the last point before a signature
     exists. WC-RT-30: this builder used to sign and broadcast with no mass or
     fee check of any kind, which made a zero-value output, a negative fee and
     an unminable dust change output all reachable from the documented CLI."""
     total_in = sum(u["amount"] for u in chosen)
-    total_out = sum(v for _, _, v in outputs)
-    if any(v <= 0 for _, _, v in outputs):
+    outputs = [tuple(o) + (None,) * (4 - len(o)) for o in outputs]
+    total_out = sum(o[2] for o in outputs)
+    if any(o[2] <= 0 for o in outputs):
         raise SystemExit("refusing to create a zero or negative output")
     if fee <= 0:
         raise SystemExit("refusing to build a transaction with a non-positive fee")
@@ -109,7 +115,7 @@ def build_signed(secret, our_spk, chosen, outputs, fee):
     try:
         masses, min_fee = pv.gate_spend(
             1, [(66, len(u["spk_script"]), u["amount"]) for u in chosen],
-            [(len(script), v) for script, _, v in outputs],
+            [(len(script), v, cov is not None) for script, _, v, cov in outputs],
             fee, budget_units=sh.COMPUTE_BUDGET_PER_SIG_OP)
     except ValueError as e:
         raise SystemExit("local gate refused this transaction: %s" % e)
@@ -120,12 +126,16 @@ def build_signed(secret, our_spk, chosen, outputs, fee):
         version=1,
         inputs=[sh.Input(u["txid"], u["index"], sequence=0,
                          compute_budget=sh.COMPUTE_BUDGET_PER_SIG_OP) for u in chosen],
-        outputs=[sh.Output(v, script, spk_ver) for (script, spk_ver, v) in outputs],
+        outputs=[sh.Output(v, script, spk_ver, covenant=cov)
+                 for (script, spk_ver, v, cov) in outputs],
     )
     utxos = [sh.Utxo(u["amount"], u["spk_script"], u["spk_version"]) for u in chosen]
     for i, u in enumerate(chosen):
         if u["spk_script"] != our_spk:
             raise SystemExit("input %d is not ours; refusing to sign" % i)
+        if u.get("covenant_id"):
+            raise SystemExit("input %d is a covenant UTXO; a P2PK signature does not "
+                             "spend it" % i)
         tx.inputs[i].signature_script = sh.sign_input_p2pk(tx, i, utxos, secret)
     return tx
 

@@ -16,15 +16,22 @@ PQ policy keys remain offline ceremony material.
 
 | Backend | Platform | Behaviour |
 |---|---|---|
-| `touchid` | macOS | LocalAuthentication via `osascript`/`bioutil` helper when available |
+| `touchid` | macOS | LocalAuthentication, biometrics only, no password fallback (`wallet/touchid.swift`, run by `/usr/bin/swift`) |
 | `windows_hello` | Windows | placeholder adapter (raises NotImplemented with guidance) |
-| `pin` | all | fallback: one-shot PIN, hashed, rate-limited |
+| `pin` | all | fallback: one-shot PIN; its verifier is signed with the device-session key below (no rate limit yet) |
 | `none` | CI | explicit `PQ_AUTH=none` only |
 
 Flow:
-1. Operator runs `./pq auth unlock --ttl 900`
+1. Operator runs `./pq auth unlock` (default `--ttl 3600`, longer than a v1
+   proof; `pq vault spend` checks the session before it proves)
 2. Device prompt (Touch ID) or PIN
-3. One-shot **session token** written 0600, bound to hostname + boot time
+3. One-shot **session token** written 0600, bound to hostname + boot session,
+   and signed (HMAC-SHA256) with a device-session key. On macOS the key is a
+   login Keychain item made at the first unlock, so a session file written by
+   anything that cannot read that item is refused; elsewhere it is a 0600 file.
+   Code already running as the operator can read the key, so this is not a
+   boundary against malware on the machine. Sessions written before signing
+   was added are refused: run `./pq auth unlock` once again
 4. Spend builders require a valid session token (`AUTH_REQUIRED`)
 5. Token expires; `pq auth lock` destroys it
 
@@ -44,16 +51,18 @@ assurance for **threshold policy keys** or for **operational co-sign keys**.
                     offline ceremony (air-gapped)
                             |
                      ML-DSA policy keys
+          (offline today; one share per P3+ ML-DSA HSM, future)
                             |
-              +-------------+--------------+
-              |                            |
-        RISC Zero guest              optional HSM co-sign
-        (K-of-N verify)              (admin / recovery path)
-              |                            |
-           receipt                    attestation
-              +-------------+--------------+
+                     RISC Zero guest
+                     (K-of-N verify)
+                            |
+                         receipt
                             |
                      Path A vault spend
+
+   P0 to P2 device keys and the PIN / Touch ID session: an off-chain local
+   check before a spend is built. Not an input to any script, guest or
+   receipt, and never on the veto or recovery path (Path B preimages).
 ```
 
 ### Adapter interface (`wallet/hwkey.py`)
@@ -79,6 +88,17 @@ P3 is the real hardware-backed PQ path. Until an ML-DSA token exists, the
 **policy keys stay offline** and the hardware holds only operational secrets
 and co-sign authority for non-vault paths.
 
+**P0 to P2 are classical.** ECDSA, Ed25519 and RSA fall to a quantum
+adversary, who can forge their signatures from the public key. So no P0 to P2
+key may be a vault spend, veto or recovery authority, or appear in any script,
+guest input or receipt. They may gate a spend only as an off-chain local check
+that the K-of-N holders can pass again on a replacement machine; today that
+check is the PIN or Touch ID session (`wallet/biometric.py`, called from
+`wallet/gate.py` when the policy sets `require_device_auth`). They must never
+gate a veto or a recovery: both stay reachable with no device at all, which
+`wallet/test_hw_biometric.py` checks. Only P3 or later hardware may hold vault
+authority.
+
 ### Threat model additions
 
 | ID | Sev | Finding | Mitigation |
@@ -88,6 +108,7 @@ and co-sign authority for non-vault paths.
 | HW-03 | MEDIUM | Session token theft | Bind to hostname + boot id + TTL; 0600 |
 | HW-04 | MEDIUM | Fake "hardware" Python mock used in prod | `PQ_ALLOW_SOFT_HWKEY=1` required for mock |
 | HW-05 | LOW | Biometric bypass on unlocked laptop | Still requires K-of-N signatures for vault spends |
+| HW-06 | MEDIUM | P0 to P2 keys are classical: a quantum adversary with the public key forges their signatures | Off-chain local spend gate only; never a spend, veto or recovery authority, never on the veto or recovery path (test in `wallet/test_hw_biometric.py`); vault authority is P3 ML-DSA hardware only |
 
 ### Acceptance
 

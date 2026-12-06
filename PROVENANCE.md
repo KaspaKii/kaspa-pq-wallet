@@ -46,18 +46,26 @@ says out loud.
 
 ## Third-party dependencies
 
-The wallet vendors no third-party source. The prover's `anchor` module is
-copied from the MIT-licensed `kcp-pq-anchor` crate (see `prover/README.md`). These are the projects this software
-depends on or is verified against.
+The wallet vendors no third-party source except one compiled artifact, the
+KCC-20 template described below the table. The prover's `anchor` module is
+copied from the MIT-licensed `kcp-pq-anchor` crate (see `prover/README.md`). These are the projects this
+software depends on or is verified against.
 
 | Project | Role | Licence |
 |---|---|---|
 | rusty-kaspa | Consensus, script engine, mass model. Verified against, not vendored. | ISC |
 | RISC Zero zkVM | Proving system and the consensus verifier's pinned crates | Apache-2.0 |
+| SilverScript | KCC-20 template (one compiled artifact, above); the leader unlock and state encoding were checked against `silverscript-abi` | ISC |
 | `ml-dsa` (Rust) | FIPS 204 ML-DSA-44 in the guest | Apache-2.0 / MIT |
 | `blake2` (Rust) | blake2b-256 for the Kaspa P2SH the guest rebuilds | Apache-2.0 / MIT |
 | `coincurve` (Python, optional) | libsecp256k1 bindings for signing | MIT |
 | `websockets` (Python) | wRPC transport | BSD-3-Clause |
+
+The KCC-20 template the token spend pins,
+`wallet/tokens/kcc20-legacy-silverscript-v1.0.0.json`, is the SilverScript
+compiler's output for its `kcc20.sil` example (silverscript v1.0.0, commit
+3ed973335b59269293564805cc2c58a14595ec03), Copyright 2026 Kaspa Developers,
+included under the ISC License in `wallet/tokens/LICENSE-silverscript`.
 
 The Python wallet core has no required third-party dependencies. That is a
 deliberate property, not an accident: it is what allows key generation and

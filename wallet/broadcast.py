@@ -64,6 +64,11 @@ def tx_binding_digest(tx: dict) -> str:
         h.update(spk)
         cov = o.get("covenant")
         h.update(b"\x01" if cov else b"\x00")
+        if isinstance(cov, dict):
+            # A covenant binding is signed and enforced, so it is bound here
+            # in full: which input authorizes the output, under which id.
+            h.update(struct.pack("<H", int(cov.get("authorizingInput", 0))))
+            h.update(bytes.fromhex(cov.get("covenantId", "")))
     h.update(struct.pack("<Q", int(tx.get("lockTime", 0))))
     payload = tx.get("payload") or ""
     if isinstance(payload, str):

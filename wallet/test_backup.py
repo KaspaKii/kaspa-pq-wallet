@@ -5,6 +5,7 @@ Copyright (c) 2026 KiiLabs.
 """
 import hashlib
 import hmac
+import types
 import unittest
 from unittest import mock
 
@@ -27,6 +28,10 @@ V1_LEGACY = bytes.fromhex(
 PW_V1 = "correct horse v1"
 PW = "correct horse battery"
 PAYLOAD = {"vault": "corp", "shares": ["aa", "bb"], "n": 3}
+# The v1 fixtures were sealed with scrypt; a Python whose hashlib lacks it
+# (LibreSSL builds) cannot open them and must say so, not fail the password.
+HAS_SCRYPT = hasattr(hashlib, "scrypt")
+NEEDS_SCRYPT = unittest.skipUnless(HAS_SCRYPT, "this Python's hashlib has no scrypt")
 
 
 def no_cryptography():
@@ -151,22 +156,26 @@ class TestV2Fallback(unittest.TestCase):
 
 
 class TestV1StillOpens(unittest.TestCase):
+    @NEEDS_SCRYPT
     @unittest.skipIf(backup._aesgcm_cls() is None, "needs the cryptography package")
     def test_v1_aesgcm_file(self):
         self.assertEqual(unpack_backup(V1_GCM, PW_V1),
                          {"fixture": "pq-backup-v1", "mode": "gcm"})
 
+    @NEEDS_SCRYPT
     def test_v1_legacy_file_with_and_without_cryptography(self):
         want = {"fixture": "pq-backup-v1", "mode": "legacy"}
         self.assertEqual(unpack_backup(V1_LEGACY, PW_V1), want)
         with no_cryptography():
             self.assertEqual(unpack_backup(V1_LEGACY, PW_V1), want)
 
+    @NEEDS_SCRYPT
     def test_v1_aesgcm_file_without_cryptography_says_so(self):
         with no_cryptography():
             with self.assertRaisesRegex(BackupError, "cryptography"):
                 unpack_backup(V1_GCM, PW_V1)
 
+    @NEEDS_SCRYPT
     def test_v1_wrong_password_and_tamper(self):
         for blob in (V1_GCM, V1_LEGACY):
             with self.assertRaises(BackupError):
@@ -180,6 +189,27 @@ class TestV1StillOpens(unittest.TestCase):
         self.assertFalse(pack_backup(PAYLOAD, PW).startswith(b"PQBAKv1"))
 
 
+class TestScryptMissing(unittest.TestCase):
+    """Review finding 1: opening honours the KDF the header names."""
+
+    def without_scrypt(self):
+        stub = types.SimpleNamespace(pbkdf2_hmac=hashlib.pbkdf2_hmac, sha256=hashlib.sha256)
+        return mock.patch.object(backup, "hashlib", stub)
+
+    def test_scrypt_backup_says_scrypt_is_missing(self):
+        with self.without_scrypt():
+            for blob in (V1_GCM, V1_LEGACY):
+                with self.assertRaisesRegex(BackupError, "sealed with scrypt"):
+                    unpack_backup(blob, PW_V1)
+
+    def test_sealing_without_scrypt_labels_pbkdf2_and_opens(self):
+        with self.without_scrypt(), mock.patch.object(backup, "_derive_key_argon2id",
+                                                      side_effect=ImportError):
+            blob = pack_backup(PAYLOAD, PW)
+            self.assertIn(b"\x0dpbkdf2-sha256", blob[:40])
+            self.assertEqual(unpack_backup(blob, PW), PAYLOAD)
+
+
 class TestFraming(unittest.TestCase):
     def test_not_a_backup(self):
         with self.assertRaises(BackupError):
@@ -191,6 +221,160 @@ class TestFraming(unittest.TestCase):
         forged = blob.replace(b"\x0fhmac-sha256-ctr", b"\x0fhmac-sha256-xyz", 1)
         with self.assertRaisesRegex(BackupError, "unknown cipher"):
             unpack_backup(forged, PW)
+
+
+class CliBackup(object):
+    def setUp(self):
+        import json
+        import os
+        import tempfile
+        from types import SimpleNamespace
+        from wallet import cli
+        self.cli, self.ns, self.os = cli, SimpleNamespace, os
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.d)
+        self.old_umask = os.umask(0o022)
+        self.addCleanup(os.umask, self.old_umask)
+        p = lambda name: os.path.join(self.d, name)
+        self.src, self.pw, self.blob, self.out = p("d.json"), p("pw"), p("d.pqbak"), p("r.json")
+        with open(self.src, "w") as f:
+            json.dump(PAYLOAD, f)
+        with open(self.pw, "w") as f:
+            f.write(PW)
+        cli.cmd_backup(SimpleNamespace(path=self.src, out=self.blob, password_file=self.pw))
+
+    def _restore(self, **kw):
+        return self.cli.cmd_unbackup(self.ns(path=self.blob, out=self.out,
+                                             password_file=self.pw, **kw))
+
+    def _mode(self):
+        import stat
+        return stat.S_IMODE(self.os.stat(self.out).st_mode)
+
+
+class TestCliRestoreMode(CliBackup, unittest.TestCase):
+    """`pq unbackup` writes a descriptor that can hold every Path B and veto
+    secret, so the restored file must be 0600 whatever the umask."""
+
+    def test_new_file_is_0600(self):
+        import json
+        self.assertEqual(self._restore(), 0)
+        self.assertEqual(self._mode(), 0o600)
+        with open(self.out) as f:
+            self.assertEqual(json.load(f), PAYLOAD)
+
+    def test_existing_open_file_is_tightened(self):
+        with open(self.out, "w") as f:
+            f.write("stale")
+        self.os.chmod(self.out, 0o644)
+        self.assertEqual(self._restore(overwrite=True), 0)
+        self.assertEqual(self._mode(), 0o600)
+
+
+class TestCliTargets(CliBackup, unittest.TestCase):
+    """X7: `pq backup --out` and `pq unbackup --out` replaced an existing,
+    different file without a word. A restore over a live descriptor puts the
+    backup's older secrets in place of the current ones.
+    X11: `pq unbackup` into a fresh clone failed with a traceback, because
+    the keys folder did not exist yet."""
+
+    def _quiet(self, fn, *a, **kw):
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            try:
+                return fn(*a, **kw), err.getvalue()
+            except SystemExit as e:
+                return e, err.getvalue()
+
+    def _read(self, path, mode="r"):
+        with open(path, mode) as f:
+            return f.read()
+
+    def test_restore_refuses_to_replace_a_different_file(self):
+        live = '{"recovery_secret_hex": "test-only live copy"}'
+        with open(self.out, "w") as f:
+            f.write(live)
+        got, err = self._quiet(self._restore)
+        self.assertIsInstance(got, SystemExit)
+        self.assertNotEqual(got.code, 0)
+        self.assertIn("--overwrite", err)
+        self.assertEqual(self._read(self.out), live)
+
+    def test_restore_over_the_same_content_is_not_refused(self):
+        import json
+        with open(self.out, "w") as f:
+            json.dump(PAYLOAD, f)
+        got, _ = self._quiet(self._restore)
+        self.assertEqual(got, 0)
+
+    def test_restore_replaces_only_when_asked(self):
+        import json
+        with open(self.out, "w") as f:
+            f.write("stale")
+        got, _ = self._quiet(self._restore, overwrite=True)
+        self.assertEqual(got, 0)
+        self.assertEqual(json.loads(self._read(self.out)), PAYLOAD)
+
+    def test_backup_refuses_to_replace_an_existing_file(self):
+        before = self._read(self.blob, "rb")
+        got, err = self._quiet(self.cli.cmd_backup, self.ns(
+            path=self.src, out=self.blob, password_file=self.pw))
+        self.assertIsInstance(got, SystemExit)
+        self.assertNotEqual(got.code, 0)
+        self.assertIn("--overwrite", err)
+        self.assertEqual(self._read(self.blob, "rb"), before)
+        got, _ = self._quiet(self.cli.cmd_backup, self.ns(
+            path=self.src, out=self.blob, password_file=self.pw, overwrite=True))
+        self.assertEqual(got, 0)
+        self.assertNotEqual(self._read(self.blob, "rb"), before)
+
+    def test_the_flag_is_on_the_command_line(self):
+        import sys
+        from unittest import mock
+        with open(self.out, "w") as f:
+            f.write("stale")
+        argv = ["pq", "unbackup", self.blob, "--out", self.out,
+                "--password-file", self.pw, "--overwrite"]
+        with mock.patch.object(sys, "argv", argv):
+            got, _ = self._quiet(self.cli.main)
+        self.assertEqual(got, 0)
+        argv = ["pq", "backup", self.src, "--out", self.blob,
+                "--password-file", self.pw, "--overwrite"]
+        with mock.patch.object(sys, "argv", argv):
+            got, _ = self._quiet(self.cli.main)
+        self.assertEqual(got, 0)
+
+    def test_a_refused_restore_is_one_line(self):
+        """X12: a wrong password, an altered blob and a truncated one ended in
+        a Python traceback. Each is an expected refusal."""
+        blob = self._read(self.blob, "rb")
+        wrong = self.os.path.join(self.d, "wrong-pw")
+        with open(wrong, "w") as f:
+            f.write("test-only wrong password")
+        cases = (("wrong password", blob, wrong, "authentication failed"),
+                 ("flipped byte", blob[:-1] + bytes([blob[-1] ^ 1]), self.pw,
+                  "authentication failed"),
+                 ("truncated", blob[:-10], self.pw, "length"))
+        for label, data, pw, says in cases:
+            with open(self.blob, "wb") as f:
+                f.write(data)
+            got, err = self._quiet(self.cli.cmd_unbackup, self.ns(
+                path=self.blob, out=self.out, password_file=pw))
+            self.assertIsInstance(got, SystemExit, label)
+            self.assertNotEqual(got.code, 0, label)
+            self.assertIn(says, err, label)
+            self.assertEqual(err.strip().count("\n"), 0, "%s: %r" % (label, err))
+            self.assertFalse(self.os.path.exists(self.out), label)
+
+    def test_restore_into_a_fresh_clone_makes_the_keys_folder(self):
+        import json
+        self.out = self.os.path.join(self.d, "clone", "wallet", "tn10", "keys", "v.json")
+        got, err = self._quiet(self._restore)
+        self.assertEqual(got, 0, err)
+        self.assertEqual(json.loads(self._read(self.out)), PAYLOAD)
+        self.assertEqual(self._mode(), 0o600)
 
 
 if __name__ == "__main__":

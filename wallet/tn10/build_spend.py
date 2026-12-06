@@ -37,6 +37,11 @@ TX_VERSION = 1                 # post-Toccata: input carries compute_budget
 DEFAULT_COMPUTE_BUDGET = pv.compute_budget_units()
 
 
+def _load_json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
 def _rd(d, name):
     with open(os.path.join(d, name + ".hex")) as f:
         return binascii.unhexlify(f.read().strip().replace("\n", ""))
@@ -50,7 +55,7 @@ def build_vault_params_from_descriptor(export_dir, desc):
     placeholder recovery values produce a DIFFERENT redeem script, a different
     P2SH, and an unspendable transaction against the funded address. The
     descriptor is the record of what was actually funded."""
-    ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+    ctx = _load_json(os.path.join(export_dir, "e2e_context.json"))
     if ctx["policy_hash_hex"] != desc["policy_hash_hex"]:
         raise ValueError("proof policy hash %s != descriptor %s"
                          % (ctx["policy_hash_hex"], desc["policy_hash_hex"]))
@@ -89,7 +94,7 @@ def build_vault_params(export_dir, recovery_hash=None, recovery_lock=470_000_000
     """PLACEHOLDER recovery params: for dry runs and tests only. A real spend
     goes through build_vault_params_from_descriptor, which reproduces the
     params the funded address was actually built from."""
-    ctx = json.load(open(os.path.join(export_dir, "e2e_context.json")))
+    ctx = _load_json(os.path.join(export_dir, "e2e_context.json"))
     return pv.VaultParams(
         scheme=pv.SCHEME_MLDSA44,
         pk_hash=binascii.unhexlify(ctx["policy_hash_hex"]),

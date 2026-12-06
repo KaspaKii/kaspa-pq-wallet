@@ -4,8 +4,9 @@ Copyright 2026 KiiLabs
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
 This product includes software developed independently of, but designed to
-interoperate with, the following projects. No code from them is included
-here; see PROVENANCE.md for the full statement.
+interoperate with, the following projects. Apart from the one compiled
+artifact named below, no code from them is included here; see PROVENANCE.md
+for the full statement.
 
   - rusty-kaspa (Kaspa full node and consensus), ISC
   - RISC Zero zkVM and its verifier crates, Apache-2.0
@@ -13,3 +14,7 @@ here; see PROVENANCE.md for the full statement.
 
 One exception: the prover's anchor module (prover/host/src/lib.rs) is copied
 from the MIT-licensed kcp-pq-anchor crate. See PROVENANCE.md.
+  - SilverScript (compiler and the kcc20.sil example), ISC.
+    wallet/tokens/kcc20-legacy-silverscript-v1.0.0.json is silverc v1.0.0's
+    output for kcc20.sil, Copyright 2026 Kaspa Developers, included under
+    the ISC License in wallet/tokens/LICENSE-silverscript.

@@ -26,6 +26,13 @@ class VelocityLog(object):
         self.max_events = int(max_events)
         self.max_value_sompi = max_value_sompi
 
+    @classmethod
+    def for_policy(cls, policy):
+        """The window a policy is held to: its own log and its own limits."""
+        return cls(policy.velocity_path(),
+                   max_events=int(policy.data.get("velocity_max_events", 10)),
+                   max_value_sompi=policy.data.get("velocity_max_sompi"))
+
     def record(self, kind: str, amount_sompi: int, txid: str = ""):
         rec = {"ts": time.time(), "kind": kind, "amount": int(amount_sompi), "txid": txid}
         os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)

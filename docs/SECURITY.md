@@ -34,7 +34,7 @@ A break in any of T1-T5 is out of scope for the vault design and is the reason t
 
 ## 4. Trust boundaries and data flow
 
-1. By design, offline signers hold A2 (the testnet tooling keeps test keys on the proving machine) and produce ML-DSA signatures over the 161-byte binding preimage. Only (index, pk, signature) leave a signer, all public-equivalent.
+1. By design, offline signers hold A2 (the testnet tooling keeps test keys on the proving machine, except for a v2 unvault signed offline, `docs/V2-OFFLINE-SIGNER.md`) and produce ML-DSA signatures over the 161-byte binding preimage. Only (index, pk, signature) leave a signer, all public-equivalent.
 2. The proving coordinator (ADV-prover surface) assembles the witness and produces a succinct receipt. It never holds A2's private keys and cannot forge (T1).
 3. The chain verifier (T2) checks the receipt and, via the redeem script, that the receipt's journal binds exactly this spend.
 4. The wallet core (pqvault.py) assembles scripts; it is off-chain and not consensus-critical, but a bug here can brick a spend (availability) or, if it mis-binds, weaken the guarantee.

@@ -240,12 +240,35 @@ def spk_from_rpc(value):
     return int(value.get("version", 0)), bytes.fromhex(value["scriptPublicKey"])
 
 
-def _covenant_to_rpc(covenant):
+def covenant_to_rpc(covenant):
+    """RpcCovenantBinding as the JSON wRPC carries it: CovenantBinding with
+    camelCase serde (consensus/core/src/tx.rs), the id as a 64-hex Hash.
+    `covenant` is (authorizing_input, id32) or None. WC-RT-36: this is the
+    same pair _hash_output commits, so what is signed is what is sent."""
     if covenant is None:
         return None
-    raise NotImplementedError(
-        "covenant outputs are committed in the sighash but this encoder does "
-        "not emit them yet; signing one would produce an invalid transaction")
+    auth, cid = covenant
+    if not 0 <= int(auth) <= 0xFFFF:
+        raise ValueError("authorizing input %r does not fit u16" % (auth,))
+    cid = bytes(cid)
+    if len(cid) != 32:
+        raise ValueError("covenant id must be 32 bytes")
+    return {"authorizingInput": int(auth), "covenantId": cid.hex()}
+
+
+def covenant_id(outpoint_txid, outpoint_index, auth_outputs):
+    """The id a genesis covenant output must carry
+    (consensus/core/src/hashing/covenant_id.rs, rusty-kaspa v2.0.1): keyed
+    blake2b-256 "CovenantID" over the authorizing input's outpoint, the count
+    of outputs it authorizes, then per output its index (u32), value (u64),
+    spk version (u16) and script (u64 length, then bytes). auth_outputs is
+    [(index, value, spk_version, script)] in output order. Consensus
+    recomputes this for every genesis binding and refuses a mismatch."""
+    h = Hasher(key=b"CovenantID")
+    h.update(bytes(outpoint_txid)).u32(int(outpoint_index)).u64(len(auth_outputs))
+    for index, value, spk_version, script in auth_outputs:
+        h.u32(int(index)).u64(int(value)).u16(int(spk_version)).var_bytes(bytes(script))
+    return h.final()
 
 
 def to_rpc(tx, storage_mass=0):
@@ -264,13 +287,13 @@ def to_rpc(tx, storage_mass=0):
         } for i in tx.inputs],
         # WC-RT-36: the covenant is COMMITTED in the sighash for tx version
         # >= 1, so emitting a hard-coded null here would sign one transaction
-        # and broadcast another. No caller sets a covenant yet; refusing is
-        # better than silently producing an invalid signature.
+        # and broadcast another. covenant_to_rpc emits the pair the sighash
+        # hashes.
         "outputs": [{
             "value": o.value,
             "scriptPublicKey": spk_to_rpc(o.spk_version, o.spk_script),
             "verboseData": None,
-            "covenant": _covenant_to_rpc(o.covenant),
+            "covenant": covenant_to_rpc(o.covenant),
         } for o in tx.outputs],
         "lockTime": tx.lock_time,
         "subnetworkId": tx.subnetwork_id.hex(),

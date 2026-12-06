@@ -41,8 +41,8 @@ def collect_state():
     except Exception as e:
         state["warnings"].append("policy: %s" % e)
     try:
-        from wallet.velocity import VelocityLog
-        state["velocity"] = len(VelocityLog("velocity.jsonl").recent())
+        from wallet.cli import spend_window
+        state["velocity"] = len(spend_window().recent())
     except Exception:
         pass
     try:

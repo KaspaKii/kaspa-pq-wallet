@@ -98,28 +98,9 @@ fn main() {
         .write(&spk1).unwrap()
         .write(&amt1_sn).unwrap();
     if let Some(l) = &leg {
-        // Guest read order for layout 3 (wallet/guest-wallet/src/main.rs).
-        let cov = h32(&l.token_cov_id_hex);
-        assert_ne!(cov, [0u8; 32], "token covenant id must be non-zero");
-        let dest_owner = hex::decode(&l.dest_owner_hex).unwrap();
-        let dest_amount_le = hex::decode(&l.dest_amount_le_hex).unwrap();
-        assert_eq!(dest_owner.len(), 32, "dest owner must be 32 bytes");
-        assert_eq!(dest_amount_le.len(), 8, "amount is fixed 8-byte little-endian");
-        assert_eq!(l.dest_is_minter, 0, "delivery must not carry isMinter");
-        assert!(l.state_shape == 1 || l.state_shape == 2, "state_shape must be 1 or 2");
-        envb.write(&hex::decode(&l.token_in_spk_hex).unwrap()).unwrap()
-            .write(&hex::decode(&l.token_out_spk_hex).unwrap()).unwrap()
-            // Vec, not [u8; 32]: the guest reads Vec<u8>, which is length
-            // prefixed, and a fixed array would silently shift every read
-            // after it.
-            .write(&cov.to_vec()).unwrap()
-            .write(&hex::decode(&l.tmpl_prefix_hex).unwrap()).unwrap()
-            .write(&hex::decode(&l.tmpl_suffix_hex).unwrap()).unwrap()
-            .write(&dest_owner).unwrap()
-            .write(&l.dest_id_type).unwrap()
-            .write(&dest_amount_le).unwrap()
-            .write(&l.dest_is_minter).unwrap()
-            .write(&l.state_shape).unwrap();
+        // Guest read order for layout 3 (wallet/guest-wallet/src/main.rs),
+        // written by the one helper prove_vault_tn10 also uses.
+        host::write_token_leg(&mut envb, l).unwrap_or_else(|e| panic!("token leg refused: {e}"));
     }
     let env = envb.build().unwrap();
 

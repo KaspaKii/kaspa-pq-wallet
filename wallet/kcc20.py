@@ -209,11 +209,37 @@ def decode_legacy_state(state_script: bytes):
 
 # --------------------------------------------------------------- templates
 
+# ------------------------------------------------- leader transfer sigscript
+
+def push_canonical(data: bytes) -> bytes:
+    """ScriptBuilder::add_data (rusty-kaspa crypto/txscript/src/script_builder.rs,
+    the a41a333 revision silverscript v1.0.0 builds against): empty is OP_0,
+    one byte 0x01..0x10 is OP_1..OP_16, one byte 0x81 is OP_1NEGATE, anything
+    else (one byte 0x00 included) is a length-based push. Sigscript arguments
+    use this; runtime state uses push_explicit."""
+    data = bytes(data)
+    if len(data) == 1 and 1 <= data[0] <= 16:
+        return bytes([0x50 + data[0]])
+    if data == b"\x81":
+        return bytes([0x4F])
+    return push_explicit(data)
+
+
+# The legacy kcc20.sil leader entry (silverscript v1.0.0 compiler output):
+# __leader_transfer(State[] newStates, sig s, byte witness).
+LEGACY_LEADER_ENTRY = "__leader_transfer"
+LEGACY_LEADER_PARAMS = (("newStates", "dynamic_array"), ("s", "sig"), ("witness", "byte"))
+LEGACY_FIELD_KINDS = (("ownerIdentifier", "fixed_bytes", 32), ("identifierType", "byte", None),
+                      ("amount", "int", None), ("isMinter", "bool", None))
+SIG_LEN = 65
+
+
 class TokenTemplate(object):
     """A checked token template: prefix, suffix, shape, optional declared hash."""
 
     def __init__(self, prefix: bytes, suffix: bytes, shape: str = "legacy",
-                 template_hash: bytes = None, name: str = "KCC20", kind=None):
+                 template_hash: bytes = None, name: str = "KCC20", kind=None,
+                 leader_tag: bytes = None):
         if not prefix or not suffix:
             raise TokenShapeError("prefix and suffix must be non-empty")
         if shape not in ("final", "legacy", "draft"):
@@ -225,6 +251,61 @@ class TokenTemplate(object):
         self.template_hash = bytes(template_hash) if template_hash is not None else None
         # Optional AssetKind (KCC20 / KTT / KCC_OTHER / KCC20_MINTER)
         self.kind = kind
+        # Dispatch tag of the transfer leader entry, read from a checked ABI
+        # artifact. None means this template cannot build its own unlock.
+        self.leader_tag = bytes(leader_tag) if leader_tag is not None else None
+        if self.leader_tag is not None and len(self.leader_tag) != 4:
+            raise TokenShapeError("dispatch tag must be 4 bytes")
+
+    def local_digest(self) -> bytes:
+        """SHA-256 over u64 LE len(prefix) || prefix || u64 LE len(suffix) ||
+        suffix. The artifact's own template_hash is blake3, which this wallet
+        does not carry, so a pin also records this digest of the exact bytes
+        and a template whose bytes moved is refused even if it still declares
+        the pinned hash."""
+        import hashlib
+        return hashlib.sha256(struct.pack("<Q", len(self.prefix)) + self.prefix
+                              + struct.pack("<Q", len(self.suffix)) + self.suffix).digest()
+
+    def leader_transfer_sig_script(self, input_state: bytes, new_states, witness: int,
+                                   sig: bytes = None) -> bytes:
+        """Unlock for a legacy KCC-20 UTXO spent as the transfer leader:
+        encode_contract_covenant_decl_sig_script (silverscript-abi v1.0.0) for
+        __leader_transfer, then the push of the UTXO's own redeem script.
+
+        new_states: [(owner32, identifier_type, amount, is_minter)] in output
+        order. Each State field goes as ONE canonical push of the fields of
+        every new state concatenated (owners 32 bytes each, types 1, amounts
+        8-byte fixed ScriptNum, minters 1), then the 65-byte sig, the witness
+        byte, the 4-byte dispatch tag. A SCRIPT_HASH owner is authorized by
+        tx.inputs[witness] carrying P2SH(owner); the sig is not checked on that
+        branch but the ABI still takes 65 bytes, so zeros go there."""
+        if self.shape != "legacy":
+            raise TokenShapeError("leader transfer encoder is for the legacy shape")
+        if self.leader_tag is None:
+            raise TokenShapeError("template has no checked ABI: load it with from_artifact")
+        if not new_states:
+            raise TokenStateError("a transfer needs at least one new state")
+        decode_legacy_state(input_state)      # the input state must parse
+        owners = types = amounts = minters = b""
+        for owner, it, amount, minter in new_states:
+            if len(owner) != 32:
+                raise TokenStateError("ownerIdentifier must be 32 bytes")
+            if amount < 0 or amount > 0x7FFFFFFFFFFFFFFF:
+                raise TokenStateError("amount out of range")
+            owners += bytes(owner)
+            types += bytes([IdentifierType(it).value])
+            amounts += struct.pack("<q", int(amount))
+            minters += bytes([1 if minter else 0])
+        sig = bytes(SIG_LEN) if sig is None else bytes(sig)
+        if len(sig) != SIG_LEN:
+            raise TokenStateError("sig must be 65 bytes")
+        if not 0 <= int(witness) <= 0xFF:
+            raise TokenStateError("witness is one byte")
+        out = b"".join(push_canonical(x) for x in (owners, types, amounts, minters))
+        out += push_canonical(sig) + push_canonical(bytes([int(witness)]))
+        out += push_canonical(self.leader_tag)
+        return out + push_canonical(self.redeem_script(input_state))
 
     def redeem_script(self, state_script: bytes) -> bytes:
         return self.prefix + state_script + self.suffix
@@ -284,8 +365,36 @@ class TokenTemplate(object):
             raise TokenShapeError("bad state_span")
         th = compiled.get("template_hash")
         thb = bytes.fromhex(th) if isinstance(th, str) else th
+        tag = _legacy_leader_tag(contract) if shape == "legacy" else None
         return TokenTemplate(raw[:off], raw[off + ln:], shape=shape,
-                             template_hash=thb, name=name)
+                             template_hash=thb, name=name, leader_tag=tag)
+
+
+def _legacy_leader_tag(contract):
+    """The transfer leader's dispatch tag, only if the artifact's ABI is the
+    exact shape leader_transfer_sig_script encodes. Anything else returns
+    None, and that template then cannot build an unlock (fail closed)."""
+    kinds = [(f.get("name"), (f.get("type") or {}).get("kind"),
+              (f.get("type") or {}).get("len"))
+             for f in (contract.get("runtime_state") or {}).get("fields") or []]
+    if tuple(kinds) != LEGACY_FIELD_KINDS:
+        return None
+    if (contract.get("cov_decl_to_abi") or {}).get("transfer") != LEGACY_LEADER_ENTRY:
+        return None
+    entry = (contract.get("entries") or {}).get(LEGACY_LEADER_ENTRY) or {}
+    params = entry.get("params") or []
+    got = tuple((p.get("name"), (p.get("type") or {}).get("kind")) for p in params)
+    if got != LEGACY_LEADER_PARAMS:
+        return None
+    item = (params[0].get("type") or {}).get("item") or {}
+    if item.get("kind") != "struct" or item.get("name") != "State":
+        return None
+    tag = entry.get("dispatch_tag")
+    try:
+        tag = bytes.fromhex(tag)
+    except (TypeError, ValueError):
+        return None
+    return tag if len(tag) == 4 else None
 
 
 def _as_bytes(v):

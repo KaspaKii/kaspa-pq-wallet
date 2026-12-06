@@ -30,9 +30,18 @@
 //
 // Optional: PQ_KEYDIR (default keys/tn10-vault-v2), PQ_EXPORT (default
 // proof-export/tn10-vault-v2).
+//
+// Offline keys (HS-1): PQ_PK_HASHES=<hex32 x N, in policy order> means the
+// policy keys live on offline signers (sign_proposal sign-v2). This machine
+// then reads no seed and never creates one; policy mode needs nothing more,
+// and a spend proves from PQ_SIGS=<sig.json,...>, the files the signers hand
+// over, each checked against this preimage before the proof starts. A set
+// that fails those checks (fewer than the tier's K, a duplicate, a stranger,
+// a signature over anything else) is refused with one line on stderr and
+// exit code 3, and no proof is started.
 
 use methods::{PQ_WALLET_GUEST_V2_ELF, PQ_WALLET_GUEST_V2_ID};
-use ml_dsa::{Generate, Keypair, MlDsa44, Seed, Signer, SigningKey};
+use ml_dsa::{Generate, Keypair, MlDsa44, Seed, SigningKey};
 use risc0_zkvm::{default_prover, ExecutorEnv, ProverOpts};
 use sha2::{Digest, Sha256};
 use std::{env, fs, time::Instant};
@@ -43,6 +52,14 @@ const POLICY_TYPE_TIERED: u8 = 0x03;
 const POLICY_VERSION_V3: u8 = 0x03;       // veto set committed (WC-RT-67)
 const UNBOUNDED: u64 = (1u64 << 63) - 1;
 const N: u8 = 5;
+/// Signatures refused before proving (HS-1). Apart from a panic's 101, so a
+/// caller can tell a refusal from a crash.
+const EXIT_REFUSED: i32 = 3;
+
+fn refuse(why: &str) -> ! {
+    eprintln!("REFUSED, no proof started: {why}");
+    std::process::exit(EXIT_REFUSED);
+}
 
 fn sha256(b: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
@@ -202,9 +219,15 @@ fn main() {
     let tiers = parse_tiers(&env::var("PQ_TIERS").expect("PQ_TIERS required"));
     validate_tiers(&tiers, N);
 
-    let keys = load_or_create_keys(&keydir);
-    let pk_hashes: Vec<[u8; 32]> =
-        keys.iter().map(|sk| sha256(&sk.verifying_key().encode().to_vec())).collect();
+    let offline = env::var("PQ_PK_HASHES").ok();
+    assert!(offline.is_some() || env::var("PQ_SIGS").is_err(),
+            "PQ_SIGS needs PQ_PK_HASHES: signatures from offline signers mean no seeds here");
+    let keys = if offline.is_some() { Vec::new() } else { load_or_create_keys(&keydir) };
+    let pk_hashes: Vec<[u8; 32]> = match &offline {
+        Some(list) => host::v2::parse_hex32_list(list, "PQ_PK_HASHES").unwrap_or_else(|e| panic!("{e}")),
+        None => keys.iter().map(|sk| sha256(&sk.verifying_key().encode().to_vec())).collect(),
+    };
+    assert_eq!(pk_hashes.len(), N as usize, "the policy has {N} keys");
     let sorted = {
         let mut c = pk_hashes.clone();
         c.sort();
@@ -219,13 +242,16 @@ fn main() {
 
     // The policy hash alone is opaque: whoever consumes it cannot tell
     // whether the tier ladder or key set beside it is the one that produced
-    // it. Emit the key hashes so the wallet can recompute and check.
-    fs::write(
-        format!("{keydir}/pk_hashes.json"),
-        format!("[{}]", pk_hashes.iter().map(|h| format!("\"{}\"", hex::encode(h)))
-            .collect::<Vec<_>>().join(", ")),
-    )
-    .unwrap();
+    // it. Emit the key hashes so the wallet can recompute and check. With
+    // offline keys the wallet supplied them, and there is no keydir.
+    if offline.is_none() {
+        fs::write(
+            format!("{keydir}/pk_hashes.json"),
+            format!("[{}]", pk_hashes.iter().map(|h| format!("\"{}\"", hex::encode(h)))
+                .collect::<Vec<_>>().join(", ")),
+        )
+        .unwrap();
+    }
 
     if env::var("PQ_MODE").as_deref() == Ok("policy") {
         let image: Vec<u8> = PQ_WALLET_GUEST_V2_ID.iter().flat_map(|x| x.to_le_bytes()).collect();
@@ -285,7 +311,15 @@ fn main() {
     let out_spk = spk_bytes(out_ver, &out_script);
     let outputs: Vec<(Vec<u8>, u64)> = vec![(out_spk.clone(), out_amt)];
     let total_in = amount;
-    assert!(out_amt < total_in, "the staging output must leave a positive fee");
+    // X12 (extended TN10 pass): these reached the guest, whose refusal came
+    // back as a host panic (exit 101). Refuse them here, before any proof.
+    if out_amt >= total_in {
+        refuse("the staging output must leave a positive fee");
+    }
+    if total_in - out_amt > veto.unvault_fee_cap {
+        refuse(&format!("the unvault fee of {} sompi exceeds the policy's cap of {} sompi",
+                        total_in - out_amt, veto.unvault_fee_cap));
+    }
 
     let mut ib = scriptnum(inputs.len() as u64);
     for &(t, i, a) in &inputs {
@@ -317,9 +351,18 @@ fn main() {
     // demands, so a mis-sized ladder fails here rather than silently.
     let required_k = tiers.iter().find(|&&(m, _, _)| total_in <= m).expect("no tier covers this amount").1;
     println!("amount {total_in} selects K={required_k}");
-    let signers: Vec<(u8, Vec<u8>, Vec<u8>)> = (0..required_k as usize)
-        .map(|i| (i as u8, keys[i].verifying_key().encode().to_vec(), keys[i].sign(&pre).encode().to_vec()))
-        .collect();
+    let signers: Vec<(u8, Vec<u8>, Vec<u8>)> = if offline.is_some() {
+        let files = env::var("PQ_SIGS").expect("PQ_SIGS required: with PQ_PK_HASHES the signatures come from the offline signers");
+        let texts: Vec<String> = files.split(',')
+            .map(|f| fs::read_to_string(f.trim()).unwrap_or_else(|e| panic!("{f}: {e}")))
+            .collect();
+        host::v2::collect_signatures(&texts, &pk_hashes, &pre, required_k)
+            .unwrap_or_else(|e| refuse(&e))
+    } else {
+        (0..required_k as usize)
+            .map(|i| (i as u8, keys[i].verifying_key().encode().to_vec(), host::signing::sign_hedged(&keys[i], &pre).expect("ML-DSA signing failed (no OS randomness)").encode().to_vec()))
+            .collect()
+    };
     println!("journal_digest = {}", hex::encode(journal_digest));
 
     let env_zk = ExecutorEnv::builder()

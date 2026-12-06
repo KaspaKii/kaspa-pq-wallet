@@ -22,12 +22,14 @@ Author: KiiLabs. Product: kaspa-pq-wallet (working name).
 | docs/PATH-B-OUTPUT-BINDING.md | Recovery output binding (WC-RT-65) and its red-team record |
 | docs/STAGING-BINDING.md | v2 staging, veto table, fee caps, and v1 merge binding (WC-RT-66 to 74) |
 | docs/HARDWARE-KEYS.md | Device auth and hardware roadmap |
+| docs/V2-OFFLINE-SIGNER.md | v2 offline signer (HS-1): flow, red team and tests |
 
 ## Product and operations
 
 | Doc | Purpose |
 |---|---|
 | docs/MULTI-ASSET.md | Token families and journal scheme 0x03 |
+| docs/SLH-DSA-VAULT.md | In-script SLH-DSA-SHA2-128s vault (NIST category 1), an alternative to the zk vault |
 | docs/RUNBOOK-PRODUCTION.md | Gate order TN10 to mainnet |
 | docs/RUNBOOK-TN10-DRYRUN.md | First spend dry-run |
 | docs/RUNBOOK-TN10-TOKEN.md | Token spend procedure |

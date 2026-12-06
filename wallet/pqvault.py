@@ -46,6 +46,7 @@ OP_PUSHDATA1 = 0x4C
 OP_PUSHDATA2 = 0x4D
 OP_PUSHDATA4 = 0x4E
 OP_1 = 0x51
+OP_2 = 0x52
 OP_IF = 0x63
 OP_NOTIF = 0x64
 OP_ELSE = 0x67
@@ -86,6 +87,8 @@ HASHFN_POSEIDON2 = 0x01       # only hashfn the tag-0x21 verifier accepts
 
 SCHEME_MLDSA44 = 0x01
 SCHEME_FALCON512 = 0x02       # reserved per spec; not default
+
+SELECTOR_TOKEN = 2            # token vault: unlock selector for the token branch
 
 # ------------------------------------------------------------- scriptnum
 
@@ -318,6 +321,10 @@ class VaultParams(object):
     leave as fee (WC-RT-65). recovery_spk is version-prefixed, as
     OpTxOutputSpk pushes it. None keeps the original unbound shape, which
     vaults funded before 30 Oct depend on; see path_b_fragment.
+
+    token_spend: the redeem gains a third branch, the scheme 0x03 token spend
+    (token_path_fragment). In the redeem, so in the address; False keeps every
+    existing vault's bytes.
     """
 
     MAX_LOCK_TIME = (1 << 63) - 1   # ScriptNum tops out at 8 bytes + sign
@@ -326,7 +333,7 @@ class VaultParams(object):
                  recovery_hash, recovery_lock_time,
                  control_id_in_witness=True,
                  recovery_spk=None, recovery_max_fee=None,
-                 single_input_path_a=False):
+                 single_input_path_a=False, token_spend=False):
         assert len(pk_hash) == 32 and len(image_id) == 32
         assert len(control_id) == 32 and len(recovery_hash) == 32
         if not 0 <= recovery_lock_time <= self.MAX_LOCK_TIME:
@@ -348,6 +355,7 @@ class VaultParams(object):
         # WC-RT-70: Path A refuses a second input. In the redeem, so in the
         # address; False keeps the original bytes for funded vaults.
         self.single_input_path_a = bool(single_input_path_a)
+        self.token_spend = bool(token_spend)
 
     @property
     def path_b_bound(self):
@@ -546,6 +554,34 @@ def path_a_fragment(p):
     return bytes(s)
 
 
+def token_path_fragment(p):
+    """Path A for a token spend, the third branch of a token vault (selector
+    2). The same receipt check as path_a_fragment over the scheme 0x03
+    journal: ma_journal_reconstruction_fragment holds the transaction to two
+    inputs and two outputs, input 1 and output 0 to one non-zero covenant id,
+    and binds this input's outpoint and amount, input 1's script, output 0's
+    script, the covenant id and both outputs. The vault is input 0: the
+    fragment reads the token from input 1, so the vault running at any other
+    index is refused rather than reasoned about. Same unlock items as Path A.
+    """
+    s = bytearray()
+    s.append(OP_TX_INPUT_INDEX)
+    s += push_number(0)
+    s.append(OP_NUMEQUALVERIFY)
+    if p.control_id_in_witness:
+        s.append(OP_TOALTSTACK)
+    s += ma_journal_reconstruction_fragment(p)
+    s += push_data(p.image_id)
+    if p.control_id_in_witness:
+        s.append(OP_FROMALTSTACK)
+    else:
+        s += push_data(p.control_id)
+    s += push_data(bytes([HASHFN_POSEIDON2]))
+    s += push_data(bytes([ZK_TAG_R0_SUCCINCT]))
+    s.append(OP_ZKPRECOMPILE)
+    return bytes(s)
+
+
 def ma_journal_probe_redeem(p, expected_digest):
     """CONFORMANCE PROBE for scheme 0x03 (never deploy)."""
     assert len(expected_digest) == 32
@@ -679,14 +715,30 @@ def redeem_script(p):
     true on success, so Path A already ends with exactly one truthy item;
     Path B ends empty after its OpEqualVerify and pushes its own OP_1. A
     trailing truthy after OpEndIf would trip the clean-stack rule on Path A
-    (bug found by conformance tests T1/T4)."""
+    (bug found by conformance tests T1/T4).
+
+    A token vault (p.token_spend) wraps that in one more test: selector 2 is
+    the token spend (token_path_fragment), and 1 and 0 fall through to the
+    two-path script unchanged. OpEqual compares bytes, so only a minimal 2
+    reaches the token branch, and the else branch's OpIf takes the selector
+    exactly as before."""
     s = bytearray()
+    if getattr(p, "token_spend", False):
+        s.append(OP_DUP)
+        s += push_number(SELECTOR_TOKEN)
+        s.append(OP_EQUAL)
+        s.append(OP_IF)
+        s.append(OP_DROP)
+        s += token_path_fragment(p)
+        s.append(OP_ELSE)
     s.append(OP_IF)
     s += path_a_fragment(p)
     s.append(OP_ELSE)
     s += path_b_fragment(p)
     s.append(OP_1)
     s.append(OP_ENDIF)
+    if getattr(p, "token_spend", False):
+        s.append(OP_ENDIF)
     return bytes(s)
 
 
@@ -717,16 +769,19 @@ def spk_to_bytes(version, script):
 
 
 def unlock_script_path_a(claim, control_index, control_digests, seal, redeem,
-                         control_id=None):
+                         control_id=None, selector=OP_1):
     """Unlocking (signature) script for a zk spend: the prover fields, the
     selector, then the redeem script (P2SH).
 
     Pass control_id for a witness-form vault (the default shape). Omit it only
-    for a legacy vault whose redeem script pushes control_id itself."""
+    for a legacy vault whose redeem script pushes control_id itself. selector
+    is OP_1 for Path A, OP_2 for a token vault's token branch."""
     if len(control_digests) % 32:
         raise ValueError("control_digests must be a multiple of 32 bytes")
     if control_id is not None and len(control_id) != 32:
         raise ValueError("control_id must be 32 bytes")
+    if selector not in (OP_1, OP_2):
+        raise ValueError("a zk unlock selects Path A (OP_1) or the token branch (OP_2)")
     s = bytearray()
     s += push_data(claim)
     s += push_data(struct.pack("<I", control_index))
@@ -734,7 +789,7 @@ def unlock_script_path_a(claim, control_index, control_digests, seal, redeem,
     s += push_data(seal)
     if control_id is not None:
         s += push_data(control_id)
-    s.append(OP_1)               # selector: Path A
+    s.append(selector)
     s += push_data(redeem)
     return bytes(s)
 
@@ -756,6 +811,24 @@ def unlock_script_path_a_for(p, claim, control_index, control_digests, seal, red
             % (len(redeem), len(expected)))
     return unlock_script_path_a(claim, control_index, control_digests, seal, redeem,
                                 control_id=p.control_id if p.control_id_in_witness else None)
+
+
+def unlock_script_token_for(p, claim, control_index, control_digests, seal, redeem):
+    """The token branch's unlock (selector 2), with the same checks as
+    unlock_script_path_a_for. A vault without the branch is refused here,
+    because its redeem would read the 2 as Path A's selector and fail late."""
+    if not getattr(p, "token_spend", False):
+        raise ValueError("this vault has no token branch; it was not created "
+                         "as a token vault")
+    expected = redeem_script(p)
+    if redeem != expected:
+        raise ValueError(
+            "redeem script does not match these vault params (%d B vs %d B); "
+            "a witness built here would not fit that script"
+            % (len(redeem), len(expected)))
+    return unlock_script_path_a(claim, control_index, control_digests, seal, redeem,
+                                control_id=p.control_id if p.control_id_in_witness else None,
+                                selector=OP_2)
 
 
 def unlock_script_path_b(recovery_preimage, redeem):
@@ -804,7 +877,7 @@ def compute_budget_units(pushed_bytes=None, margin_units=0):
 
 
 def estimated_serialized_size(version, sig_script_lens, output_script_lens,
-                              payload_len=0):
+                              payload_len=0, covenant_outputs=0):
     """Mirror of transaction_estimated_serialized_size
     (rusty-kaspa consensus/core/src/mass/mod.rs). This is the byte count the
     compute-mass formula uses, NOT the wire or JSON size: lengths are u64,
@@ -820,6 +893,9 @@ def estimated_serialized_size(version, sig_script_lens, output_script_lens,
     size += 8                                      # output count
     for n in output_script_lens:
         size += 8 + 2 + 8 + n                      # value, spk version, len, script
+    # An output with a covenant binding also carries its authorizing input
+    # (u16) and covenant id (32 bytes): transaction_output_estimated_serialized_size.
+    size += 34 * int(covenant_outputs)
     size += 8 + 20 + 8 + 32 + 8 + payload_len      # locktime, subnet, gas,
     return size                                    # payload hash, payload len
 
@@ -892,8 +968,12 @@ def transaction_masses(version, inputs, outputs, budget_units=None,
     consensus uses for block fit, and fee_mass, the value the mempool prices
     the relay fee on.
 
-      inputs:  [(sig_script_len, spk_script_len, amount)]
-      outputs: [(spk_script_len, amount)]
+      inputs:  [(sig_script_len, spk_script_len, amount[, has_covenant_id])]
+      outputs: [(spk_script_len, amount[, has_covenant])]
+
+    budget_units is one compute budget for every input, or a list with one
+    per input (a token spend declares the zk input and the KCC-20 input
+    differently).
 
     Normalization scales each dimension to the compute limit and takes the
     max, which is what consensus does; with the post-Toccata limits the
@@ -902,21 +982,28 @@ def transaction_masses(version, inputs, outputs, budget_units=None,
     out of the relay floor (WC-RT-69).
     """
     size = estimated_serialized_size(version, [i[0] for i in inputs],
-                                     [o[0] for o in outputs], payload_len)
+                                     [o[0] for o in outputs], payload_len,
+                                     covenant_outputs=sum(1 for o in outputs
+                                                          if len(o) > 2 and o[2]))
     # Consensus counts the 2-byte spk VERSION in the script-public-key mass,
     # not just the script. Missing that under-prices every output by 20 grams.
     spk_bytes = sum(2 + o[0] for o in outputs)
     if version >= 1:
         if budget_units is None:
             raise ValueError("version >= 1 inputs declare a compute budget")
-        script_mass = GRAMS_PER_COMPUTE_BUDGET_UNIT * budget_units * len(inputs)
+        if isinstance(budget_units, (list, tuple)):
+            if len(budget_units) != len(inputs):
+                raise ValueError("one compute budget per input")
+            script_mass = GRAMS_PER_COMPUTE_BUDGET_UNIT * sum(int(b) for b in budget_units)
+        else:
+            script_mass = GRAMS_PER_COMPUTE_BUDGET_UNIT * budget_units * len(inputs)
     else:
         if declared_sigops is None:
             raise ValueError("version 0 inputs declare a sig op count")
         script_mass = declared_sigops * 1000
     compute = size * MASS_PER_TX_BYTE + spk_bytes * MASS_PER_SPK_BYTE + script_mass
     transient = size * TRANSIENT_BYTE_TO_MASS_FACTOR
-    storage = storage_mass([(i[1], i[2]) for i in inputs], outputs)
+    storage = storage_mass([tuple(i[1:]) for i in inputs], outputs)
     nt = -(-transient * BLOCK_COMPUTE_LIMIT // BLOCK_TRANSIENT_LIMIT)
     ns = -(-storage * BLOCK_COMPUTE_LIMIT // BLOCK_STORAGE_LIMIT)
     # fee_mass is what the v2.1.0 mempool prices the relay fee on:

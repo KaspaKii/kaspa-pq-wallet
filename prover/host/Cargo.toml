@@ -20,6 +20,9 @@ sha2 = "0.10"
 hex = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# blake2b-256 for the Kaspa P2SH the v2 offline signer rebuilds (HS-1),
+# the same crate and version the v2 guest uses.
+blake2 = { version = "0.10", default-features = false }
 
 [features]
 # GPU-accelerated proving. Enable the one matching the rig:

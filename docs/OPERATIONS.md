@@ -11,7 +11,7 @@ otherwise.
 proposal offline and never see a coordinator's machine.
 
 **Coordinator.** Collects signatures, drives the prover, broadcasts. By design it holds
-no keys (the testnet tooling does not yet separate them) and cannot move funds alone. The guest computes the spend amount itself
+no keys (the testnet tooling separates them only for a v2 unvault signed offline, `docs/V2-OFFLINE-SIGNER.md`) and cannot move funds alone. The guest computes the spend amount itself
 and selects the tier from it, so a compromised coordinator cannot buy a smaller
 quorum for a larger amount.
 
@@ -66,6 +66,64 @@ unvault the treasury did not initiate means K keys are compromised, and the
 countdown is the time available to act. The response is a veto, not an
 investigation; investigate afterwards.
 
+## What a restore needs besides the keys
+
+A vault address is the hash of a redeem script. Funds there move only for
+someone who can rebuild that script byte for byte, and before the vault's
+first spend nothing on chain shows it. Keys and secrets authorize a spend; they
+do not rebuild the script. With every key in hand and one parameter lost,
+recovery becomes a search over candidate values, and some values cannot be
+searched: a policy-3 vault's `veto_table_id_hex` is 32 random bytes.
+
+Today the descriptor holds the public parameters and the Path B and veto
+secrets in one file. The two need opposite handling, so keep them apart.
+
+**The public record: copy it widely.** Every field of the descriptor except
+the secret ones listed below: the network and script variant, the policy
+(`policy_hash_hex`, `pk_hashes_hex`, and `k` or `tiers`), the guest
+(`image_id_hex`, `control_id_hex`), the Path B terms (the recovery hash or
+hashes, `recovery_lock_daa`, and on a bound v1 vault the pinned recovery
+destination), on v2 the veto table, cold script and fee caps, and the
+`address` all of it produces. None of it is secret, and losing it is as final
+as losing the keys. Give a copy to every signer, vetoer, recovery holder and
+the watchtower operator, and keep one offline.
+
+**The secrets: one holder each, never together.**
+
+- Signers keep their ML-DSA policy key and its public key. The record holds
+  only a hash of the public key, and a spend needs the key itself.
+- v1: the recovery secret (`recovery_secret_hex`) is split with
+  `custody split`, one share per holder. Run `custody verify` on a schedule.
+- v2: each recovery holder keeps one preimage (`recovery_secrets_hex`). M of
+  them recover after the horizon.
+- Vetoers keep their veto seed on a policy-3 vault (`veto_seeds_hex`), or
+  their veto secret on an older v2 vault (`veto_secrets_hex`).
+
+Delete these fields from the copy that becomes the public record.
+
+**The guest.** The vault script pins `image_id_hex`, so Path A and a v2
+UNVAULT need a receipt from that exact program. Keep its source at the commit
+that built it, the lockfile, and the builder image pinned in
+`docs/VERSIONS.md`, and rebuild it on a second machine to confirm the image ID
+before relying on it. Without the guest only Path B is left, and only after
+the horizon.
+
+**A proposal in flight (v2).** Keep the pinned proposal until its staging
+output is spent: it holds the destinations, and on a policy-3 vault the veto
+row, that the staging script was built from. A policy-3 unvault also publishes the staging script, so a vetoer
+who never saw the proposal can still veto with `veto --unvault-sigscript`. An
+older v2 vault does not publish it.
+
+**Encrypted copies.** `pq backup` seals one file as pq-backup-v2. It protects
+a copy and does not split custody: a sealed descriptor still holds every
+Path B and veto secret behind one password. `pq unbackup` prints no check
+value, so after a restore put the descriptor back under `PQ_HOME` and run
+`pq drill` (it needs a node connection). It re-derives every vault address
+and, for v1, checks the recovery preimage and the share set. Do not rely on a
+restored file until it passes. Neither command replaces an existing `--out`
+file unless given `--overwrite`; a restore over a live descriptor would put
+the backup's older secrets in place of the current ones.
+
 ## Incidents
 
 **An unvault nobody authorized.** Veto immediately. Do not wait to establish
@@ -85,8 +143,9 @@ secret and a fresh split. Do not re-split the same secret: a share that has
 been out of custody stays out of custody.
 
 **The descriptor is lost.** If the shares survive, rebuild the secret with
-`custody rebuild` and reconstruct the descriptor from the public parameters,
-then verify the address matches before doing anything. If both the descriptor
+`custody rebuild` and reconstruct the descriptor from the public record (see
+"What a restore needs besides the keys"), then verify the address matches
+before doing anything. If both the descriptor
 and M shares are gone, Path B is gone and the vault depends entirely on the zk
 path continuing to work.
 
@@ -129,6 +188,9 @@ is a sales brochure.
 - No multi-operator authorization on the coordinator itself. It cannot move
   funds alone, but it can waste a proof and it can broadcast a proposal the
   signers approved to a network at a time of its choosing.
+- No tool writes the public record apart from the secrets, and none
+  re-derives an address from that record alone. `pq drill` needs the full
+  descriptor.
 - Roughly one post-quantum spend per block, network-wide. That is a property of
   the design's cost. Any operation that assumes it can move funds quickly under
   contention should be reconsidered before, not during.

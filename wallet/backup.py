@@ -104,8 +104,17 @@ def _key_for(kdf: str, password: str, salt: bytes) -> bytes:
             return _derive_key_argon2id(pw, salt)
         except ImportError:
             raise BackupError("backup used argon2id but the argon2 package is missing")
-    if kdf in ("scrypt", "pbkdf2-sha256"):
+    if kdf == "scrypt":
+        # Opening must use the KDF the header names. Falling back to PBKDF2
+        # here turned a missing hashlib.scrypt into "authentication failed".
+        if not hasattr(hashlib, "scrypt"):
+            raise BackupError("this backup was sealed with scrypt, which this Python's "
+                              "hashlib lacks (it needs OpenSSL 1.1 or later); open it "
+                              "with a Python that has hashlib.scrypt, such as the "
+                              "project's .venv")
         return _derive_key_scrypt(pw, salt)
+    if kdf == "pbkdf2-sha256":
+        return hashlib.pbkdf2_hmac("sha256", pw, salt, 600_000, dklen=KEY_LEN)
     raise BackupError("unknown kdf %r" % (kdf,))
 
 

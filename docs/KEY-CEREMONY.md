@@ -68,6 +68,12 @@ the same place has one control, not two.
 
    The tool verifies every threshold subset rebuilds the secret before it
    writes anything. Read that output aloud and have it witnessed.
+   A v2 descriptor already holds N recovery secrets and N veto seeds, and its
+   script takes any M of each, so the same command, without `--m` and `--n`,
+   writes one file per holder instead. To write a secret back later, from the
+   shares or from the holders' files:
+
+       python3 -m wallet.tn10.custody rebuild --shares <files> --into <descriptor>
 6. **For v2, check the veto table.** Each vetoer publishes its column, and every
    vetoer and keyholder runs `veto.rows_from_columns`, `veto.root` and
    `veto.check_column` against its own seed (docs/STAGING-BINDING.md, S-4).

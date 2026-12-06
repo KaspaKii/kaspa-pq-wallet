@@ -10,7 +10,7 @@ Scope: `kaspa-pq-wallet` CLI + device auth + backups + hardware adapters.
 | Python 3.10+ CLI (`./pq`) | yes | yes (`py pq`) | yes |
 | Unit tests / gate / dry-run | yes | yes | yes |
 | Device auth: PIN (all) | yes | yes | yes |
-| Device auth: biometric | Touch ID (best-effort) | Hello (planned) | polkit/PAM (planned) |
+| Device auth: biometric | Touch ID (LocalAuthentication, biometrics only) | Hello (planned) | polkit/PAM (planned) |
 | Secret files 0600 | yes | ACL (mapped) | yes |
 | File locks (fcntl) | yes | msvcrt fallback | yes |
 | OS keychain | Keychain (via `keyring`) | Credential Manager | Secret Service |

@@ -37,6 +37,11 @@ RECOVERY_COMPUTE_BUDGET = 10
 
 
 def build(desc, utxo, dest_address, fee):
+    if not desc.get("recovery_secret_hex"):
+        # X12: a descriptor restored without its secret ended in KeyError
+        raise SystemExit("this descriptor holds no recovery secret. Rebuild it from "
+                         "the shares with:  python3 -m wallet.tn10.custody rebuild "
+                         "--shares <files> --into <descriptor>")
     p = params_from(desc)
     redeem = pv.redeem_script(p)
     # WC-RT-33: re-derive rather than trust. A descriptor missing its

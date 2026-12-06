@@ -24,7 +24,7 @@
 // Copyright (c) 2026 KiiLabs.
 
 use methods::{PQ_WALLET_GUEST_V2_ELF, PQ_WALLET_GUEST_V2_ID};
-use ml_dsa::{Generate, Keypair, MlDsa44, Signer, SigningKey};
+use ml_dsa::{Generate, Keypair, MlDsa44, SigningKey};
 use risc0_zkvm::{default_prover, ExecutorEnv};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -211,7 +211,7 @@ fn main() {
         let pre = preimage(&ph, input, &output, valid_from, valid_until, &ctx);
         let nsig = c["signers"].as_u64().unwrap() as usize;
         let signers: Vec<(u8, Vec<u8>, Vec<u8>)> = (0..nsig)
-            .map(|i| (i as u8, keys[i].pk.clone(), keys[i].sk.sign(&pre).encode().to_vec()))
+            .map(|i| (i as u8, keys[i].pk.clone(), host::signing::sign_hedged(&keys[i].sk, &pre).expect("ML-DSA signing failed (no OS randomness)").encode().to_vec()))
             .collect();
         let veto_index = c["veto_index"].as_u64().unwrap() as u32;
         let veto_hashes: Vec<[u8; 32]> = c["veto_hashes"].as_array().unwrap().iter().map(h32).collect();

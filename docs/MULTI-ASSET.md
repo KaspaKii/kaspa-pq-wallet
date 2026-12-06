@@ -141,9 +141,10 @@ legacy KCC-20 implementation) because KIP-9 storage mass charges `p=2` for coven
 token spend builder runs `gate_spend` with:
 
 - vault input: zk compute budget as today
-- token input: `KCC20_TRANSFER_BUDGET` (measured floor, 14 units key-owned,
-  3 vault-owned is for the token's own transfer; the co-spend still pays the
-  vault budget)
+- token input: `TOKEN_INPUT_COMPUTE_BUDGET` = 2 (measured in the engine on the
+  2-in/2-out spend: the legacy leader for a vault-owned token uses 11,186
+  script units; a budget of 0 is refused, 1 passes; the co-spend still pays
+  the vault budget)
 
 Fee is paid from the vault KAS input (or a fee input with no covenant).
 Value conservation: token amounts conserve on the covenant path; KAS

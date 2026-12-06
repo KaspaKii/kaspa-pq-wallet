@@ -103,18 +103,26 @@ class TemplatePins(object):
             raise PinRefuse("pins checksum mismatch; refusing to load")
         return True
 
-    def pin(self, shape, name, template_hash_hex, prefix_len, suffix_len, notes=""):
+    def pin(self, shape, name, template_hash_hex, prefix_len, suffix_len, notes="",
+            template_sha256_hex=None):
+        """template_sha256_hex is TokenTemplate.local_digest(): SHA-256 of the
+        exact prefix and suffix bytes. The declared template hash is blake3,
+        which this wallet does not recompute, so a pin with this field also
+        holds the bytes still."""
         template_hash_hex = _norm_hash(template_hash_hex)
         if not template_hash_hex:
             raise PinRefuse("template_hash_hex required")
         if shape not in self.data:
             self.data[shape] = {}
-        self.data[shape][name] = {
+        row = {
             "template_hash_hex": template_hash_hex,
             "prefix_len": int(prefix_len),
             "suffix_len": int(suffix_len),
             "notes": notes,
         }
+        if template_sha256_hex:
+            row["template_sha256_hex"] = _norm_hash(template_sha256_hex)
+        self.data[shape][name] = row
 
     def lookup(self, shape, name):
         return (self.data.get(shape) or {}).get(name)
@@ -129,8 +137,11 @@ class TemplatePins(object):
                 return True
         return False
 
-    def require_pinned(self, shape, template_hash_hex, name=None, allow_draft=False):
-        """Fail closed: a spend needs a pinned template hash."""
+    def require_pinned(self, shape, template_hash_hex, name=None, allow_draft=False,
+                       template=None):
+        """Fail closed: a spend needs a pinned template hash. With a template,
+        a pin that recorded the bytes (template_sha256_hex, prefix and suffix
+        lengths) must match them too."""
         if shape == "draft" and not allow_draft:
             raise PinRefuse("draft templates are test-only (TOKEN_TEMPLATE_UNPINNED)")
         if not template_hash_hex:
@@ -139,6 +150,19 @@ class TemplatePins(object):
             raise PinRefuse(
                 "template %s is not pinned for shape %s (TOKEN_TEMPLATE_UNPINNED)"
                 % (template_hash_hex[:16], shape))
+        if template is None:
+            return
+        want = _norm_hash(template_hash_hex)
+        for row in (self.data.get(shape) or {}).values():
+            if (row.get("template_hash_hex") or "").lower() != want:
+                continue
+            if row.get("template_sha256_hex") and (
+                    row["template_sha256_hex"] != template.local_digest().hex()
+                    or int(row.get("prefix_len") or 0) != len(template.prefix)
+                    or int(row.get("suffix_len") or 0) != len(template.suffix)):
+                raise PinRefuse(
+                    "template %s declares a pinned hash but its bytes are not the "
+                    "pinned bytes (TOKEN_TEMPLATE_UNPINNED)" % template_hash_hex[:16])
 
     def require_known_shape(self, shape):
         if shape not in ("final", "legacy", "draft"):

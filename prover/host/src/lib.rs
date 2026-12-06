@@ -13,6 +13,8 @@
 //! for how the resulting redeem script is anchored on Kaspa testnet-10.
 
 pub mod binding;
+pub mod signing;
+pub mod v2;
 
 pub mod anchor {
     //! KIP-16 tag-0x21 redeem-script assembly (vendored from `kcp-pq-anchor`).
@@ -176,4 +178,52 @@ pub fn read_tag021_fields(dir: &str) -> PqAnchorScriptFields {
         image_id: as32(read("image.hex"), "image"),
         control_id: as32(read("control_id.hex"), "control_id"),
     }
+}
+
+/// Write a layout-3 token leg into a guest environment, after the layout-1
+/// context fields, in the order the v1 wallet guest reads them
+/// (methods/guest-wallet/src/main.rs). Shared by prove_proposal and
+/// prove_vault_tn10 so the two cannot drift. Refuses, as the guest would,
+/// a zero covenant id, a non-32-byte owner, an amount that is not 8 bytes,
+/// a minter delivery and an unknown state shape.
+pub fn write_token_leg(
+    envb: &mut risc0_zkvm::ExecutorEnvBuilder<'_>,
+    leg: &binding::TokenLeg,
+) -> Result<(), String> {
+    let hx = |name: &str, s: &str| hex::decode(s).map_err(|e| format!("{name}: {e}"));
+    let cov = hx("token_cov_id_hex", &leg.token_cov_id_hex)?;
+    let dest_owner = hx("dest_owner_hex", &leg.dest_owner_hex)?;
+    let dest_amount_le = hx("dest_amount_le_hex", &leg.dest_amount_le_hex)?;
+    if cov.len() != 32 || cov == [0u8; 32] {
+        return Err("token covenant id must be 32 non-zero bytes".into());
+    }
+    if dest_owner.len() != 32 {
+        return Err("dest owner must be 32 bytes".into());
+    }
+    if dest_amount_le.len() != 8 {
+        return Err("amount is fixed 8-byte little-endian".into());
+    }
+    if leg.dest_is_minter != 0 {
+        return Err("delivery must not carry isMinter".into());
+    }
+    if leg.state_shape != 1 && leg.state_shape != 2 {
+        return Err("state_shape must be 1 or 2".into());
+    }
+    let token_in = hx("token_in_spk_hex", &leg.token_in_spk_hex)?;
+    let token_out = hx("token_out_spk_hex", &leg.token_out_spk_hex)?;
+    let prefix = hx("tmpl_prefix_hex", &leg.tmpl_prefix_hex)?;
+    let suffix = hx("tmpl_suffix_hex", &leg.tmpl_suffix_hex)?;
+    envb.write(&token_in).map_err(|e| e.to_string())?;
+    envb.write(&token_out).map_err(|e| e.to_string())?;
+    // Vec, not [u8; 32]: the guest reads Vec<u8>, which is length prefixed,
+    // and a fixed array would silently shift every read after it.
+    envb.write(&cov).map_err(|e| e.to_string())?;
+    envb.write(&prefix).map_err(|e| e.to_string())?;
+    envb.write(&suffix).map_err(|e| e.to_string())?;
+    envb.write(&dest_owner).map_err(|e| e.to_string())?;
+    envb.write(&leg.dest_id_type).map_err(|e| e.to_string())?;
+    envb.write(&dest_amount_le).map_err(|e| e.to_string())?;
+    envb.write(&leg.dest_is_minter).map_err(|e| e.to_string())?;
+    envb.write(&leg.state_shape).map_err(|e| e.to_string())?;
+    Ok(())
 }

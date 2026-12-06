@@ -17,11 +17,14 @@ the guest half is the prover's test_v2_guest exerciser.
 
 Copyright (c) 2026 KiiLabs.
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from wallet import pqvault as pv
 from wallet.v2 import binding as B
@@ -348,6 +351,302 @@ class TestTooling(unittest.TestCase):
         self.assertIn("ok", {c["expect"] for c in v["cases"]})
         self.assertIn("reject", {c["expect"] for c in v["cases"]})
 
+
+def use_policy(case, **over):
+    """S3: `pq vault unvault` answers to the spend policy. A policy of the
+    test's own in a folder of its own: by default no device session, hours or
+    velocity, so a test about something else is not refused by those."""
+    folder = tempfile.mkdtemp()
+    data = {"network": "testnet-10", "require_device_auth": False,
+            "require_velocity": False, "max_vault_spend_sompi": 10 ** 15}
+    data.update(over)
+    path = os.path.join(folder, "policy.json")
+    with open(path, "w") as f:
+        json.dump(data, f)
+    p = mock.patch.dict(os.environ, {"PQ_POLICY": path})
+    p.start()
+    case.addCleanup(p.stop)
+    return folder
+
+
+class TestUnvaultWindow(unittest.TestCase):
+    """`valid_until` cannot be written into a script (Kaspa can say not before,
+    never not after), so the coordinator is what refuses a stale unvault
+    (docs/V2-ARCHITECTURE.md). Neither command did: on testnet-10 an unvault
+    was submitted, and accepted, long after its window had closed.
+
+    The node is stubbed. The proposal, the receipt checks, the transaction
+    builder and the submit step are the real ones, over a made-up receipt."""
+
+    OPENS, CLOSES = 900, 1000
+
+    def setUp(self):
+        from wallet.v2 import tn10
+        self.tn10 = tn10
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        v = dict(TestTooling.vault(self), tiers="unbounded:1:360",
+                 pk_hashes_hex=[h.hex() for h in PK], image_id_hex="22" * 32,
+                 control_id_hex="33" * 32, script_variant="control_id_in_witness",
+                 recovery_hashes_hex=["05" * 32], recovery_m=1, recovery_lock_daa=1)
+        v["policy_hash_hex"] = B.policy_hash_v3(
+            tn10.parse_tiers(v["tiers"]), PK, tn10.staging_policy(v)).hex()
+        p = dict(TestTooling.prop(self, 9),
+                 vault_outpoint={"txid": "00" * 32, "index": 0},
+                 input_amount=450_000_000, staging_amount=350_000_000,
+                 valid_from=self.OPENS, valid_until=self.CLOSES,
+                 context_digest_hex="44" * 32, proposal_id="x", memo="",
+                 required_k=1, staging_address="kaspatest:test-only-staging",
+                 destinations=[["0000" + "20" + "cd" * 32 + "ac", 100_000_000]] * 3)
+        p["staging_script_hex"] = S.staging_address_spk(tn10.staging_params(v, p))[0].hex()
+        context = {"policy_hash_hex": v["policy_hash_hex"],
+                   "staging_script_hex": p["staging_script_hex"],
+                   "txid_hex": "00" * 32, "outpoint_index": 0,
+                   "input_amount": p["input_amount"], "staging_amt": p["staging_amount"],
+                   "staging_ver": 0, "valid_from": self.OPENS, "valid_until": self.CLOSES,
+                   "context_digest_hex": p["context_digest_hex"]}
+        self.vault_file = os.path.join(tmp.name, "v.json")
+        self.proposal_file = os.path.join(tmp.name, "p.json")
+        for path, obj in ((self.vault_file, v), (self.proposal_file, p),
+                          (os.path.join(tmp.name, "v2_context.json"), context)):
+            with open(path, "w") as f:
+                json.dump(obj, f)
+        for name, blob in (("image", b"\x22" * 32), ("control_id", b"\x33" * 32),
+                           ("claim", b"\x01" * 32), ("control_index", b"\x05\0\0\0"),
+                           ("control_digests", b"\x02" * 64), ("seal", b"\x03" * 800)):
+            with open(os.path.join(tmp.name, name + ".hex"), "w") as f:
+                f.write(blob.hex())
+        self.export = tmp.name
+        self.found = ("v", self.vault_file, v, self.proposal_file, p)
+        use_policy(self)
+
+    @contextlib.contextmanager
+    def node_at(self, daa):
+        """A node whose virtual DAA score is `daa`; yields what was sent to it."""
+        sent = []
+
+        def rpc(ws, method, params):
+            if method == "getBlockDagInfo":
+                return {"virtualDaaScore": str(daa)}
+            sent.append(method)
+            return {"transactionId": "00" * 32}
+
+        with mock.patch.object(self.tn10, "connect"), \
+                mock.patch.object(self.tn10, "_rpc", side_effect=rpc), \
+                contextlib.redirect_stdout(io.StringIO()):
+            yield sent
+
+    def unvault(self, submit=True, replace=False):
+        from wallet import cli
+        self.tn10.cmd_unvault(cli.ns(vault=self.vault_file, proposal=self.proposal_file,
+                                     export_dir=self.export, submit=submit,
+                                     replace=replace))
+
+    def test_a_closed_window_is_not_submitted(self):
+        for replace in (False, True):
+            with self.node_at(self.CLOSES + 1) as sent:
+                with self.assertRaisesRegex(SystemExit, "window closed at DAA 1000"):
+                    self.unvault(replace=replace)
+            self.assertEqual(sent, [])
+
+    def test_the_last_score_of_the_window_is_still_submitted(self):
+        with self.node_at(self.CLOSES) as sent:
+            self.unvault()
+        self.assertEqual(sent, ["submitTransaction"])
+
+    def test_a_dry_run_does_not_depend_on_the_window(self):
+        with self.node_at(self.CLOSES + 1) as sent:
+            self.unvault(submit=False)
+        self.assertEqual(sent, [])
+
+    def test_pq_refuses_a_closed_window_before_the_proof(self):
+        from wallet import cli
+        prover = mock.Mock()
+        with mock.patch.object(cli, "_v2_proposal", return_value=self.found), \
+                mock.patch.object(cli, "run", prover), \
+                mock.patch.object(cli.v2, "cmd_unvault"), \
+                self.node_at(self.CLOSES + 1) as sent:
+            with self.assertRaisesRegex(SystemExit, "window closed"):
+                cli.cmd_vault_unvault(cli.ns(name="v", yes=True))
+        prover.assert_not_called()
+        self.assertEqual(sent, [])
+
+
+class TestRefusalsAreOneLine(unittest.TestCase):
+    """X12: an early `pq vault complete`, a `--replace` with nothing pending
+    and an UNVAULT fee over the cap ended in a traceback or a prover panic.
+    Each is an expected refusal: one line, non-zero exit, nothing sent."""
+
+    OPENS, CLOSES = TestUnvaultWindow.OPENS, TestUnvaultWindow.CLOSES
+    STAGED_AT, DELAY = 5000, 360           # TestUnvaultWindow's proposal delay
+
+    def setUp(self):
+        TestUnvaultWindow.setUp(self)
+        utxo = {"txid": b"\x07" * 32, "index": 0, "amount": 350_000_000,
+                "daa": self.STAGED_AT}
+        p = mock.patch.object(self.tn10, "fetch_utxos", return_value=[utxo])
+        p.start()
+        self.addCleanup(p.stop)
+
+    def node_at(self, daa):
+        return TestUnvaultWindow.node_at(self, daa)
+
+    def complete(self):
+        from wallet import cli
+        self.tn10.cmd_complete(cli.ns(vault=self.vault_file, proposal=self.proposal_file,
+                                      submit=True))
+
+    def test_complete_before_the_delay_is_refused_before_sending(self):
+        with self.node_at(self.STAGED_AT + self.DELAY) as sent:
+            with self.assertRaisesRegex(SystemExit, "veto window has not elapsed") as cm:
+                self.complete()
+        self.assertEqual(sent, [])
+        self.assertEqual(str(cm.exception.code).count("\n"), 0)
+
+    def test_complete_after_the_delay_is_sent(self):
+        with self.node_at(self.STAGED_AT + self.DELAY + 1) as sent:
+            self.complete()
+        self.assertEqual(sent, ["submitTransaction"])
+
+    def finish(self, replace, node_text):
+        from wallet import cli
+        method = "submitTransactionReplacement" if replace else "submitTransaction"
+
+        def rpc(ws, m, params):
+            raise RuntimeError("%s error: {'code': 0, 'message': 'Rejected transaction "
+                               "%s: %s', 'data': None}" % (m, "ab" * 32, node_text))
+
+        with mock.patch.object(self.tn10, "connect"), \
+                mock.patch.object(self.tn10, "_rpc", side_effect=rpc) as called:
+            with self.assertRaises(SystemExit) as cm:
+                self.tn10._finish(cli.ns(submit=True, replace=replace), {}, "VETO")
+        self.assertEqual(called.call_args[0][1], method)
+        return str(cm.exception.code)
+
+    def test_a_node_refusal_is_one_line(self):
+        said = self.finish(False, "transaction input #0 is not finalized")
+        self.assertEqual(said, "VETO refused by the node: transaction input #0 is not "
+                               "finalized")
+
+    def test_replace_with_nothing_pending_says_so(self):
+        said = self.finish(True, "replace by fee found no double spending "
+                                 "transaction in the mempool")
+        self.assertIn("nothing is pending to replace", said)
+        self.assertEqual(said.count("\n"), 0)
+
+    def test_pq_refuses_an_unvault_fee_over_the_cap_before_the_proof(self):
+        from wallet import cli
+        name, path, v, prop, p = self.found
+        fee = p["input_amount"] - p["staging_amount"]
+        found = (name, path, dict(v, unvault_fee_cap=fee - 1), prop, p)
+        prover = mock.Mock()
+        with mock.patch.object(cli, "_v2_proposal", return_value=found), \
+                mock.patch.object(cli, "run", prover), \
+                mock.patch.object(cli.v2, "cmd_unvault"), \
+                self.node_at(self.OPENS) as sent, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit):
+                cli.cmd_vault_unvault(cli.ns(name="v", yes=True))
+        self.assertIn("cap", err.getvalue())
+        self.assertEqual(err.getvalue().strip().count("\n"), 0)
+        prover.assert_not_called()
+        self.assertEqual(sent, [])
+
+
+
+class TestUnvaultAnswersToTheSpendPolicy(unittest.TestCase):
+    """S3: `pq vault unvault` moves a v2 vault's whole balance towards its
+    destinations, and no spend policy applied to it: no device session,
+    allowed hours, value cap or velocity count, which the v1 spend (AUD-39)
+    and the SLH-DSA spend (S1) have. The proposal, receipt checks, transaction
+    builder, gate and submit step are the real ones; node and prover are not."""
+
+    OPENS, CLOSES = TestUnvaultWindow.OPENS, TestUnvaultWindow.CLOSES
+    node_at = TestUnvaultWindow.node_at
+
+    def setUp(self):
+        TestUnvaultWindow.setUp(self)
+        from wallet import cli
+        self.cli = cli
+        # `pq vault unvault` reads the proof from PROVER/proof-export/pq-<name>
+        prover = tempfile.mkdtemp()
+        os.makedirs(os.path.join(prover, "proof-export"))
+        os.symlink(self.export, os.path.join(prover, "proof-export", "pq-v"))
+        self.prover = mock.Mock()
+        for patch in (mock.patch.object(cli, "PROVER", prover),
+                      mock.patch.object(cli, "run", self.prover),
+                      mock.patch.object(cli, "_v2_proposal", return_value=self.found)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.input = self.found[4]["input_amount"]
+
+    def unvault(self):
+        """(stderr, what the node was sent)"""
+        err = io.StringIO()
+        with self.node_at(self.OPENS) as sent, contextlib.redirect_stderr(err):
+            try:
+                self.cli.cmd_vault_unvault(self.cli.ns(name="v", yes=True))
+            except SystemExit:
+                pass
+        return err.getvalue(), sent
+
+    def counted(self, folder):
+        path = os.path.join(folder, "velocity.jsonl")
+        if not os.path.exists(path):
+            return []
+        with open(path) as f:
+            return [json.loads(line) for line in f if line.strip()]
+
+    @staticmethod
+    def at(hour):
+        import time
+        return mock.patch("time.gmtime", return_value=time.struct_time(
+            (2026, 12, 6, hour, 0, 0, 6, 340, 0)))
+
+    def test_outside_the_allowed_hours_nothing_is_proved(self):
+        use_policy(self, windows={"allow_utc_hours": [7, 20]})
+        with self.at(5):
+            err, sent = self.unvault()
+        self.assertIn("UTC_HOURS", err)
+        self.prover.assert_not_called()
+        self.assertEqual(sent, [])
+
+    def test_over_the_value_cap_nothing_is_proved(self):
+        use_policy(self, max_vault_spend_sompi=self.input - 1)
+        err, sent = self.unvault()
+        self.assertIn("exceeds cap", err)
+        self.prover.assert_not_called()
+        self.assertEqual(sent, [])
+
+    def test_without_a_device_session_nothing_is_proved(self):
+        from wallet import biometric as bio
+        use_policy(self, require_device_auth=True, min_auth_level="pin")
+        with mock.patch.object(bio, "SESSION_DIR", tempfile.mkdtemp()):
+            err, sent = self.unvault()
+        self.assertIn("AUTH_DEVICE", err)
+        self.prover.assert_not_called()
+        self.assertEqual(sent, [])
+
+    def test_the_gate_runs_before_the_send_and_the_unvault_is_counted(self):
+        folder = use_policy(self, require_velocity=True, velocity_max_events=2)
+        err, sent = self.unvault()
+        self.assertNotIn("error:", err)     # unittest's ResourceWarnings may print
+        self.assertNotIn("REFUSED", err)
+        self.prover.assert_called_once()
+        self.assertEqual(sent, ["submitTransaction"])
+        self.assertEqual([("vault", self.input)],
+                         [(r["kind"], r["amount"]) for r in self.counted(folder)])
+
+    def test_a_full_velocity_window_is_refused_at_the_gate_and_nothing_is_sent(self):
+        from wallet.network import Policy
+        from wallet.velocity import VelocityLog
+        folder = use_policy(self, require_velocity=True, velocity_max_events=1)
+        VelocityLog.for_policy(Policy.load(os.path.join(folder, "policy.json"))).record(
+            "vault", 1, "00" * 32)
+        err, sent = self.unvault()
+        self.assertIn("GATE REFUSED", err)
+        self.assertEqual(sent, [])
+        self.assertEqual(len(self.counted(folder)), 1, "a refused unvault was counted")
 
 if __name__ == "__main__":
     unittest.main()

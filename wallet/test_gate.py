@@ -17,7 +17,7 @@ def params():
     return VaultParams(
         scheme=0x01, pk_hash=b"\x33" * 32, image_id=b"\x44" * 32,
         control_id=b"\x55" * 32, recovery_hash=b"\x66" * 32,
-        recovery_lock_time=500_000_000)
+        recovery_lock_time=500_000_000, token_spend=True)
 
 
 class TestPolicy(unittest.TestCase):
@@ -55,7 +55,8 @@ class TestGate(unittest.TestCase):
         tx, meta = build_final_token_spend(
             t, p, tin, 5, b"\x01" * 32, b"\x02" * 32, 5,
             vault_utxo={"txid": "22" * 32, "index": 0, "amount": 300_000_000},
-            fee_sompi=1_000_000, pins=pins)
+            token_utxo={"txid": "33" * 32, "index": 1, "amount": 200_000_000},
+            fee_sompi=60_000_000, pins=pins)
         meta["tx_binding"] = tx_binding_digest(tx)
         res = run_gate(
             tx=tx, meta=meta, policy=Policy({"network": "testnet-10"}),
@@ -86,10 +87,33 @@ class TestGate(unittest.TestCase):
         tx, meta = build_final_token_spend(
             t, p, tin, 5, b"\x01" * 32, b"\x02" * 32, 5,
             vault_utxo={"txid": "22" * 32, "index": 0, "amount": 300_000_000},
-            fee_sompi=1_000_000, pins=pins)
+            token_utxo={"txid": "33" * 32, "index": 1, "amount": 200_000_000},
+            fee_sompi=60_000_000, pins=pins)
         with self.assertRaises(GateRefuse):
             run_gate(tx=tx, meta=meta, policy=Policy({"network": "testnet-10"}),
                      network="testnet-10", expected_binding="00" * 32)
+
+
+class TestGateCallers(unittest.TestCase):
+    def test_literal_network_names_pass_the_testnet_policy(self):
+        # F1 (TN10 rehearsal, 5 December 2026): `pq vault spend` passed
+        # network="testnet", which the policy check refuses, so every spend
+        # stopped at the gate. Every literal network name handed to run_gate
+        # must be one the default testnet-10 policy accepts.
+        import ast
+        import pathlib
+        src = pathlib.Path(__file__).with_name("cli.py").read_text()
+        literals = [
+            kw.value.value
+            for node in ast.walk(ast.parse(src))
+            if isinstance(node, ast.Call)
+            and getattr(node.func, "id", None) == "run_gate"
+            for kw in node.keywords
+            if kw.arg == "network" and isinstance(kw.value, ast.Constant)
+        ]
+        self.assertTrue(literals, "expected a literal network in cli.py")
+        for name in literals:
+            Policy({"network": "testnet-10"}).require_network(name)
 
 
 if __name__ == "__main__":

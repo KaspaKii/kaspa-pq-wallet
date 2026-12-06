@@ -62,7 +62,7 @@ def sample_params():
         image_id=b"\x33" * 32,
         control_id=b"\x44" * 32,
         recovery_hash=b"\x55" * 32,
-        recovery_lock_time=500_000_000,
+        recovery_lock_time=500_000_000, token_spend=True,
     )
 
 
@@ -253,7 +253,13 @@ class TestBuilders(unittest.TestCase):
             receive_position(t, 1, sample_params())
 
     def test_token_spend_binds_journal(self):
-        t = sample_template()
+        # The legacy builder emits input 1's unlock, so it needs a template
+        # with a checked ABI: the compiled silverscript artifact.
+        import json
+        import os
+        with open(os.path.join(os.path.dirname(__file__), "tokens",
+                               "kcc20-legacy-silverscript-v1.0.0.json")) as f:
+            t = Kcc20Template.from_artifact(json.load(f))
         p = sample_params()
         owner = script_hash_owner_from_params(p)
         tin = t.token_spk(owner, IdentifierType.SCRIPT_HASH, 10, False)
@@ -261,7 +267,8 @@ class TestBuilders(unittest.TestCase):
             t, p, tin, 10, COV, DEST, 10,
             vault_utxo={"txid": TXID.hex(), "index": 0, "amount": 300_000_000,
                         "token_txid": TXID.hex(), "token_index": 1},
-            fee_sompi=1_000_000,
+            token_utxo={"txid": "33" * 32, "index": 1, "amount": 200_000_000},
+            fee_sompi=60_000_000,
         )
         self.assertEqual(meta["scheme"], JOURNAL_VERSION_SCHEME_TOKEN)
         self.assertEqual(len(meta["journal_preimage"]) // 2, JOURNAL_LEN_MA)
@@ -281,6 +288,7 @@ class TestBuilders(unittest.TestCase):
             build_token_spend(
                 t, p, tin, 10, COV, DEST, 5,
                 vault_utxo={"txid": TXID.hex(), "index": 0, "amount": 300_000_000},
+                token_utxo={"txid": "33" * 32, "index": 1, "amount": 200_000_000},
                 fee_sompi=1,
             )
 

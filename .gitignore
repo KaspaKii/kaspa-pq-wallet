@@ -15,6 +15,7 @@ keys/
 tn10-dryrun/
 tn10-live-prep/
 velocity.jsonl
+velocity.jsonl.lock
 audit.jsonl
 pending.jsonl
 auth.jsonl

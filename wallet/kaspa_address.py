@@ -110,8 +110,13 @@ def decode_address(addr):
     if computed != expected:
         raise ValueError("checksum mismatch")
     payload8 = _conv5to8(payload5)
-    if len(payload8) < 33:
-        raise ValueError("payload too short")
+    if len(payload8) != 33:
+        raise ValueError("payload is %d bytes, not 33" % len(payload8))
+    # Only the canonical spelling decodes: extra payload bytes or non-zero pad
+    # bits would let a look-alike string pay a different script (SLH review F2).
+    net = [k for k, v in PREFIXES.items() if v == prefix][0]
+    if encode_address(bytes(payload8[1:33]), payload8[0], net) != addr:
+        raise ValueError("not the canonical spelling of its own payload")
     return payload8[0], bytes(payload8[1:33])
 
 

@@ -1,7 +1,7 @@
 # kaspa-pq-wallet: developer tasks
 # `make test` runs the full stdlib Python suite (no dependencies).
 
-PY ?= python3
+PY ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
 
 .PHONY: test test-verbose conformance address vault-address help
 

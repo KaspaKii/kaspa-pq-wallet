@@ -76,7 +76,8 @@ def check(root=".") -> list:
         path = os.path.join(root, rel)
         if not os.path.exists(path):
             continue
-        text = open(path, encoding="utf-8", errors="replace").read()
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
         if PRODUCT_NAME in text or PRODUCT_SHORT in text:
             hits.append(rel)
     return hits

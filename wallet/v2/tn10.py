@@ -67,6 +67,11 @@ UNVAULT_FEE = 100_000_000        # 1 KAS: the zk spend is ~223 KB and ~474k gram
 SMALL_FEE = 1_000_000            # 0.01 KAS for the keyless follow-ups
 
 
+def _load_json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
 def parse_tiers(spec):
     out = []
     for t in spec.split(","):
@@ -219,7 +224,7 @@ def cmd_pin(a):
     # window to zero, with nothing to catch it: the delay reaches the chain
     # only through the staging script's blake2b hash, which no verifier can
     # invert. So recompute the hash here from the ladder and the keys.
-    pk_hashes = [bytes.fromhex(x) for x in json.load(open(a.pk_hashes))]
+    pk_hashes = [bytes.fromhex(x) for x in _load_json(a.pk_hashes)]
     recomputed = B.policy_hash_v3(tiers, pk_hashes, policy)
     # The prover's own hash, when given, is a cross-check of its
     # implementation; the wallet's recomputation is what the descriptor holds.
@@ -311,7 +316,7 @@ def verify_policy(vault):
 
 
 def cmd_propose(a):
-    vault = json.load(open(a.vault))
+    vault = _load_json(a.vault)
     tiers = verify_policy(vault)
     ws = connect(a.node)
     try:
@@ -458,6 +463,19 @@ def prover_env(vault, p):
     })
 
 
+def sign_request(vault, p):
+    """What an offline v2 signer is handed (HS-1, `sign_proposal sign-v2`):
+    the prover's environment plus the policy's key hashes, so the signer
+    rebuilds the policy hash, the preimage and the staging script itself
+    rather than trusting this machine. Nothing in it is secret: prover_env
+    carries no veto seed and no recovery secret, and the veto hashes and
+    path are published on chain by the unvault. Policy version 3 only; the
+    signer implements no other."""
+    if not is_v3(vault):
+        raise ValueError("offline v2 signing needs a policy-3 vault")
+    return dict(prover_env(vault, p), PQ_PK_HASHES=",".join(vault["pk_hashes_hex"]))
+
+
 def _prover_env_common(vault, p):
     return {
         "PQ_TIERS": vault["tiers"],
@@ -473,7 +491,7 @@ def _prover_env_common(vault, p):
 
 
 def cmd_env(a):
-    e = prover_env(json.load(open(a.vault)), json.load(open(a.proposal)))
+    e = prover_env(_load_json(a.vault), _load_json(a.proposal))
     items = list(e.items())
     for i, (k, v) in enumerate(items):
         quoted = v if re.match(r"^[A-Za-z0-9_,:.-]+$", v) else json.dumps(v)
@@ -516,11 +534,31 @@ def _gate(inputs, outputs, fee, budget):
              pv.BLOCK_TRANSIENT_LIMIT, m["storage"], pv.BLOCK_STORAGE_LIMIT, fee, min_fee))
 
 
+def require_open_window(node, p):
+    """Refuse an unvault whose proposal window has closed. `valid_until` is in
+    the signed journal but no script can enforce it (Kaspa can say not before,
+    never not after), so this refusal is the coordinator half the design relies
+    on (docs/V2-ARCHITECTURE.md). It binds this tooling only: consensus still
+    accepts a transaction submitted by other means, which is what the veto
+    window is for."""
+    ws = connect(node)
+    try:
+        daa = int(_rpc(ws, "getBlockDagInfo", {})["virtualDaaScore"])
+    finally:
+        ws.close()
+    if daa > p["valid_until"]:
+        raise SystemExit(
+            "the proposal's window closed at DAA %d and the node is at %d, so the "
+            "unvault will not be submitted. If nothing is staged from it, delete "
+            "the proposal file and propose again; --valid-window sets how long "
+            "the next one stays open." % (p["valid_until"], daa))
+
+
 def cmd_unvault(a):
-    vault, p = json.load(open(a.vault)), json.load(open(a.proposal))
+    vault, p = _load_json(a.vault), _load_json(a.proposal)
     verify_policy(vault)
     vp = vault_params(vault)
-    ctx = json.load(open(os.path.join(a.export_dir, "v2_context.json")))
+    ctx = _load_json(os.path.join(a.export_dir, "v2_context.json"))
     # WC-RT-40: every one of these is folded into the 226-byte journal, so a
     # mismatch in any of them fails inside the precompile AFTER a ~223 KB
     # transaction has been broadcast. The earlier version of this check
@@ -571,11 +609,16 @@ def cmd_unvault(a):
     tx = _tx([_in(p["vault_outpoint"]["txid"], p["vault_outpoint"]["index"], unlock, budget)],
              [_out(staging_spk, p["staging_amount"])],
              lock_time=p["valid_from"])
+    if a.submit:
+        require_open_window(a.node, p)      # a proof can outlast the window
+        gate = getattr(a, "gate", None)
+        if gate:
+            gate(tx)    # S3: the operator's spend policy, from `pq vault unvault`
     return _finish(a, tx, "UNVAULT")
 
 
 def cmd_complete(a):
-    vault, p = json.load(open(a.vault)), json.load(open(a.proposal))
+    vault, p = _load_json(a.vault), _load_json(a.proposal)
     verify_policy(vault)
     sp = staging_params(vault, p)
     redeem = S.staging_script(sp)
@@ -583,6 +626,11 @@ def cmd_complete(a):
     dests = destinations_of(p)
     u = _staging_utxo(a, p)
     lock_time = u["daa"] + p["delay_blocks"]
+    if a.submit and u["virtual_daa"] <= lock_time:
+        # X12: refused here, in one line, rather than by the node in a traceback
+        raise SystemExit("the veto window has not elapsed: %d blocks to go, so nothing "
+                         "was sent. Re-run after DAA %d."
+                         % (lock_time - u["virtual_daa"] + 1, lock_time))
     fee = u["amount"] - sum(amt for _, amt in dests)
     _gate([(len(unlock), len(S.staging_address_spk(sp)[0]), u["amount"])],
           [(len(spk) - 2, amt) for spk, amt in dests], fee, 10)
@@ -610,7 +658,7 @@ def rogue_staging(vault, unvault_sig_script):
 
 
 def cmd_veto(a):
-    vault = json.load(open(a.vault))
+    vault = _load_json(a.vault)
     verify_policy(vault)
     if getattr(a, "unvault_sigscript", None):
         # A staging this operator never proposed: the unvault published it.
@@ -623,7 +671,7 @@ def cmd_veto(a):
         print("staging:        %s, veto row %d (from the unvault's witness)"
               % (staging_address, k))
     else:
-        p = json.load(open(a.proposal))
+        p = _load_json(a.proposal)
         sp = staging_params(vault, p)
         redeem, sp_bound, cap = S.staging_script(sp), sp.bound, sp.veto_max_fee
     if is_v3(vault):
@@ -657,6 +705,28 @@ def cmd_veto(a):
 RECOVERY_COMPUTE_BUDGET = 10        # the RECOVER branch runs no zk opcode
 
 
+def held_recovery_secrets(vault):
+    """The recovery secrets this descriptor holds, by slot, each checked
+    against its hash. X10: once the secrets are with their holders, a
+    descriptor holds only those written back by `custody rebuild --into`, and
+    RECOVER needs any M of them. Too few is refused before anything is built."""
+    held = {}
+    for i, x in enumerate(vault.get("recovery_secrets_hex") or []):
+        if not x:
+            continue
+        sec = bytes.fromhex(x)
+        if pv.sha256(sec).hex() != vault["recovery_hashes_hex"][i]:
+            raise SystemExit("recovery secret %d does not match its own hash" % i)
+        held[i] = sec
+    if len(held) < vault["recovery_m"]:
+        raise SystemExit(
+            "this descriptor holds %d of the %d recovery secrets RECOVER needs. Write "
+            "them back from their holders' files with:  python3 -m "
+            "wallet.tn10.custody rebuild --shares <files> --into <descriptor>"
+            % (len(held), vault["recovery_m"]))
+    return held
+
+
 def cmd_recover(a):
     """v2 RECOVER: M-of-N recovery secrets past the absolute horizon, no zk.
 
@@ -668,7 +738,7 @@ def cmd_recover(a):
     is the price of having an escape hatch at all, and it is why the horizon
     sits far enough out that a live vault is rolled before it arrives.
     """
-    vault = json.load(open(a.vault))
+    vault = _load_json(a.vault)
     verify_policy(vault)
     vp = vault_params(vault)
     redeem = S.vault_script(vp)
@@ -680,11 +750,8 @@ def cmd_recover(a):
     if derived != vault["address"]:
         raise SystemExit("re-derived vault address %s != the descriptor's %s"
                          % (derived, vault["address"]))
-    secrets = [bytes.fromhex(x) for x in vault["recovery_secrets_hex"]]
-    for i, sec in enumerate(secrets):
-        if pv.sha256(sec).hex() != vault["recovery_hashes_hex"][i]:
-            raise SystemExit("recovery secret %d does not match its own hash" % i)
-    chosen = {i: secrets[i] for i in range(vault["recovery_m"])}
+    held = held_recovery_secrets(vault)                 # X10
+    chosen = dict(sorted(held.items())[:vault["recovery_m"]])
     unlock = S.unlock_vault_recover_for(vp, chosen, redeem)
 
     ws = connect(a.node)
@@ -746,7 +813,14 @@ def _staging_utxo(a, p):
     if not utxos:
         raise SystemExit("no UTXO at the staging address %s" % p["staging_address"])
     print("virtual DAA:    %d" % daa)
-    return utxos[0]
+    return dict(utxos[0], virtual_daa=daa)
+
+
+def _node_says(e):
+    """The node's own words from a refused RPC, without the envelope."""
+    m = re.search(r"'message': '(.*?)'(?:, '|})", str(e))
+    text = m.group(1) if m else str(e)
+    return re.sub(r"^Rejected transaction [0-9a-f]{64}: ", "", text)
 
 
 def _finish(a, tx, label):
@@ -760,6 +834,13 @@ def _finish(a, tx, label):
         else:
             res = _rpc(ws, "submitTransaction", {"transaction": tx, "allowOrphan": False})
         print("%s SUBMITTED: %s" % (label, json.dumps(res)))
+        return res
+    except RuntimeError as e:
+        # X12: a refusal from the node is an answer, not a crash. One line.
+        said = _node_says(e)
+        if "no double spending transaction" in said:
+            said += " (nothing is pending to replace: submit without --replace)"
+        raise SystemExit("%s refused by the node: %s" % (label, said))
     finally:
         ws.close()
 
@@ -811,10 +892,10 @@ def main():
                 raise SystemExit("pin needs --%s" % req.replace("_", "-"))
         cmd_pin(a)
     elif a.cmd == "show":
-        show_vault(json.load(open(a.vault)))
+        show_vault(_load_json(a.vault))
         if os.path.exists(a.proposal):
             print()
-            show_proposal(json.load(open(a.vault)), json.load(open(a.proposal)))
+            show_proposal(_load_json(a.vault), _load_json(a.proposal))
     elif a.cmd == "propose":
         if not a.to:
             raise SystemExit("propose needs at least one --to <addr>:<sompi>")

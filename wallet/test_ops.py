@@ -19,7 +19,7 @@ def params():
     return VaultParams(
         scheme=0x01, pk_hash=b"\x33" * 32, image_id=b"\x44" * 32,
         control_id=b"\x55" * 32, recovery_hash=b"\x66" * 32,
-        recovery_lock_time=500_000_000)
+        recovery_lock_time=500_000_000, token_spend=True)
 
 
 def sample_meta():
@@ -33,7 +33,8 @@ def sample_meta():
     tx, meta = build_final_token_spend(
         t, p, tin, 5, b"\x01" * 32, b"\x02" * 32, 5,
         vault_utxo={"txid": "22" * 32, "index": 0, "amount": 300_000_000},
-        fee_sompi=1_000_000, pins=pins)
+        token_utxo={"txid": "33" * 32, "index": 1, "amount": 200_000_000},
+        fee_sompi=60_000_000, pins=pins)
     return meta
 
 

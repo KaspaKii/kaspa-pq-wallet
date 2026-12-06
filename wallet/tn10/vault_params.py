@@ -75,6 +75,10 @@ def v1_shape_kwargs(desc):
     kw = path_b_kwargs(desc)
     if desc.get("path_a_single_input"):
         kw["single_input_path_a"] = True
+    if desc.get("token_spend"):
+        # The token branch is in the redeem, so in the address; absent means
+        # a vault without it, by the same rule.
+        kw["token_spend"] = True
     return kw
 
 
@@ -121,7 +125,8 @@ def create(a):
     # does not describe.
     pk_hashes = None
     if a.pk_hashes:
-        pk_hashes = [bytes.fromhex(x) for x in json.load(open(a.pk_hashes))]
+        with open(a.pk_hashes) as fh:
+            pk_hashes = [bytes.fromhex(x) for x in json.load(fh)]
         got = pv.policy_hash(a.k, len(pk_hashes), pk_hashes).hex()
         if got != a.policy_hash:
             raise SystemExit("policy hash mismatch: this %d-of-%d key set gives "
@@ -166,6 +171,9 @@ def create(a):
         # WC-RT-70: Path A takes one input. Part of the 30 Oct shape, so the
         # legacy flag that reproduces an older vault leaves it out too.
         desc["path_a_single_input"] = True
+    if getattr(a, "token_spend", False):
+        # A token vault: the redeem gains the scheme 0x03 token branch.
+        desc["token_spend"] = True
     p = params_from(desc)
     desc["address"] = pv.vault_address(p, a.network)
     desc["redeem_bytes"] = len(pv.redeem_script(p))
@@ -193,13 +201,16 @@ def show(desc):
         print("recovery to:    UNBOUND, front-runnable once broadcast (WC-RT-65); "
               "roll this vault")
     print("script variant: %s" % desc.get("script_variant", VARIANT_IN_SCRIPT))
+    if desc.get("token_spend"):
+        print("token branch:   yes (scheme 0x03 token spends, selector 2)")
     print("redeem script:  %d bytes" % desc["redeem_bytes"])
     print("VAULT ADDRESS:  %s" % desc["address"])
 
 
 def verify(a):
     desc = load(a.out)
-    ctx = json.load(open(os.path.join(a.export_dir, "e2e_context.json")))
+    with open(os.path.join(a.export_dir, "e2e_context.json")) as fh:
+        ctx = json.load(fh)
     problems = []
     if ctx["policy_hash_hex"] != desc["policy_hash_hex"]:
         problems.append("policy hash differs: export %s vs descriptor %s"
@@ -255,6 +266,9 @@ def main():
                          "Path A accepts a second input. Only for reproducing an "
                          "already-funded vault: a broadcast recovery can be "
                          "redirected by anyone who sees it.")
+    ap.add_argument("--token-spend", action="store_true",
+                    help="a token vault: the redeem gains the scheme 0x03 token "
+                         "branch, so it can authorize a KCC-20 spend")
     ap.add_argument("--legacy-control-id", action="store_true",
                     help="commit control_id in the redeem script (the original "
                          "shape). Only for reproducing an already-funded vault: "

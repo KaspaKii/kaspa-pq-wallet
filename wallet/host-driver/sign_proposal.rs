@@ -14,8 +14,9 @@
 //   sign:   cargo run --release --bin sign_proposal -- sign <proposal.json> \
 //               <signer_index> <keydir> <out_sig.json>
 
-use ml_dsa::{EncodedVerifyingKey, Generate, Keypair, MlDsa44, Seed, Signature, Signer,
+use ml_dsa::{EncodedVerifyingKey, Generate, Keypair, MlDsa44, Seed, Signature,
              SigningKey, Verifier, VerifyingKey};
+use getrandom::SysRng;
 use sha2::{Digest, Sha256};
 use std::fs;
 
@@ -96,7 +97,13 @@ fn sign(proposal_path: &str, index: usize, keydir: &str, out_path: &str) {
     hs.sort();
     assert_eq!(sha256(&pk), hs[index], "this key is not policy entry #{index}");
 
-    let sig: Vec<u8> = sk.sign(&preimage).encode().to_vec();
+    // Hedged ML-DSA.Sign (FIPS 204 default): fresh OS randomness per
+    // signature, so a fault, or a second signing of the same proposal, never
+    // reruns the derivation that the deterministic variant repeats exactly.
+    // Empty context, as before; the guest verifies it unchanged.
+    let sig: Vec<u8> = sk.expanded_key().sign_randomized(&preimage, &[], &mut SysRng)
+        .expect("ML-DSA signing failed (no OS randomness)")
+        .encode().to_vec();
     let vk = VerifyingKey::<MlDsa44>::decode(
         &EncodedVerifyingKey::<MlDsa44>::try_from(pk.as_slice()).unwrap());
     let sg = Signature::<MlDsa44>::try_from(sig.as_slice()).unwrap();

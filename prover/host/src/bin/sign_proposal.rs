@@ -13,8 +13,19 @@
 //   keygen: cargo run --release --bin sign_proposal -- keygen <N> <outdir>
 //   sign:   cargo run --release --bin sign_proposal -- sign <proposal.json> \
 //               <signer_index> <keydir> <out_sig.json>
+//   sign-v2: cargo run --release --bin sign_proposal -- sign-v2 <request.json> \
+//               <signer_index> <keydir> <out_sig.json> [expected_policy_hash]
+//
+// sign-v2 is the v2 UNVAULT signer (HS-1). The request is the v2 prover's
+// environment as JSON (`pq vault sign-request`). It rebuilds the policy
+// hash, the 226-byte preimage AND the staging script from the destinations
+// it shows, and refuses unless the staging output is that script's P2SH:
+// the preimage carries only the output's hash, so without that check the
+// review would describe whatever the coordinator chose to print. Give the
+// policy hash recorded at the key ceremony as the last argument and it also
+// refuses any other policy.
 
-use ml_dsa::{EncodedVerifyingKey, Generate, Keypair, MlDsa44, Seed, Signature, Signer,
+use ml_dsa::{EncodedVerifyingKey, Generate, Keypair, MlDsa44, Seed, Signature,
              SigningKey, Verifier, VerifyingKey};
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -51,6 +62,11 @@ fn keygen(n: usize, outdir: &str) {
         fs::write(pk_path(outdir, i), hex::encode(pk)).unwrap();
         hs.push(*h);
     }
+    // Public: what the networked machine needs to derive a v2 policy with no
+    // seeds (`pq vault new --v2 --pk-hashes <outdir>/pk_hashes.json`).
+    fs::write(format!("{outdir}/pk_hashes.json"),
+              format!("[{}]", hs.iter().map(|h| format!("\"{}\"", hex::encode(h)))
+                  .collect::<Vec<_>>().join(", "))).unwrap();
     println!("pk_hashes (sorted, for the proposal policy):");
     println!("[{}]", hs.iter().map(|h| format!("\"{}\"", hex::encode(h)))
         .collect::<Vec<_>>().join(", "));
@@ -113,7 +129,13 @@ fn sign(proposal_path: &str, index: usize, keydir: &str, out_path: &str) {
     hs.sort();
     assert_eq!(sha256(&pk), hs[index], "this key is not policy entry #{index}");
 
-    let sig: Vec<u8> = sk.sign(&preimage).encode().to_vec();
+    // Hedged ML-DSA.Sign (FIPS 204 default): fresh OS randomness per
+    // signature, so a fault, or a second signing of the same proposal, never
+    // reruns the derivation that the deterministic variant repeats exactly.
+    // Empty context, as before; the guest verifies it unchanged.
+    let sig: Vec<u8> = host::signing::sign_hedged(&sk, &preimage)
+        .expect("ML-DSA signing failed (no OS randomness)")
+        .encode().to_vec();
     let vk = VerifyingKey::<MlDsa44>::decode(
         &EncodedVerifyingKey::<MlDsa44>::try_from(pk.as_slice()).unwrap());
     let sg = Signature::<MlDsa44>::try_from(sig.as_slice()).unwrap();
@@ -126,13 +148,41 @@ fn sign(proposal_path: &str, index: usize, keydir: &str, out_path: &str) {
     println!("signed. wrote {out_path}");
 }
 
+fn refuse(why: &str) -> ! {
+    eprintln!("REFUSED, nothing signed: {why}");
+    std::process::exit(1);
+}
+
+fn sign_v2(request_path: &str, index: usize, keydir: &str, out_path: &str, expect: Option<&str>) {
+    let text = fs::read_to_string(request_path).unwrap_or_else(|e| refuse(&format!("{request_path}: {e}")));
+    let req = host::v2::Request::from_json(&text).unwrap_or_else(|e| refuse(&e));
+    let checked = host::v2::check(&req).unwrap_or_else(|e| refuse(&e));
+    print!("{}", host::v2::review(&req, &checked, index));
+    let expect: Option<[u8; 32]> = expect.map(|h| {
+        hex::decode(h.trim()).ok().and_then(|v| v.try_into().ok())
+            .unwrap_or_else(|| refuse("the expected policy hash must be 32 bytes of hex"))
+    });
+    if expect.is_none() {
+        println!("NOTE: no expected policy hash given. Compare the policy hash above with");
+        println!("      the one recorded at the key ceremony before this file leaves the machine.");
+    }
+    let sk = load_sk(keydir, index);
+    let s = host::v2::sign_unvault(&req, &checked, index, &sk, expect.as_ref())
+        .unwrap_or_else(|e| refuse(&e));
+    fs::write(out_path, host::v2::signer_json(&s)).unwrap();
+    println!("signed. wrote {out_path}");
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     match a.get(1).map(|s| s.as_str()) {
         Some("keygen") => keygen(a[2].parse().unwrap(), &a[3]),
         Some("sign") => sign(&a[2], a[3].parse().unwrap(), &a[4], &a[5]),
+        Some("sign-v2") if a.len() == 6 || a.len() == 7 => {
+            sign_v2(&a[2], a[3].parse().unwrap(), &a[4], &a[5], a.get(6).map(|s| s.as_str()))
+        }
         _ => {
-            eprintln!("usage:\n  sign_proposal keygen <N> <outdir>\n  sign_proposal sign <proposal.json> <index> <keydir> <out_sig.json>");
+            eprintln!("usage:\n  sign_proposal keygen <N> <outdir>\n  sign_proposal sign <proposal.json> <index> <keydir> <out_sig.json>\n  sign_proposal sign-v2 <request.json> <index> <keydir> <out_sig.json> [expected_policy_hash]");
             std::process::exit(2);
         }
     }

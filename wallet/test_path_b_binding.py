@@ -341,6 +341,14 @@ class TestRecoverBuilder(unittest.TestCase):
             recover.build(d, u, d["recovery_address"], 10_000_001)
         self.assertIn("cap", str(cm.exception))
 
+    def test_a_descriptor_without_the_secret_says_what_to_run(self):
+        """X12: a descriptor restored without its secret ended in KeyError."""
+        from wallet.tn10 import recover
+        d, u = self.desc()
+        del d["recovery_secret_hex"]
+        with self.assertRaisesRegex(SystemExit, "custody rebuild .*--into"):
+            recover.build(d, u, d["recovery_address"], 1_000_000)
+
     def test_legacy_still_builds_with_a_warning(self):
         from wallet import kaspa_address
         from wallet.tn10 import recover
@@ -350,6 +358,66 @@ class TestRecoverBuilder(unittest.TestCase):
             recover.build(d, u, kaspa_address.encode_p2sh_address(b"\xe0" * 32, "testnet"),
                           1_000_000)
         self.assertIn("WC-RT-65", out.getvalue())
+
+
+class TestRecoverNeedsNoFundingWallet(unittest.TestCase):
+    """X8: `pq vault recover`, dry run included, read the funding wallet
+    first, so a folder restored from backup could not recover until `pq new`
+    had made one, although the destination is bound and no funding key signs
+    anything."""
+
+    def setUp(self):
+        import os
+        import sys
+        import tempfile
+        from unittest import mock
+        from wallet import cli, kaspa_address
+        self.cli, self.mock = cli, mock
+        self.pinned = kaspa_address.encode_p2sh_address(b"\xd0" * 32, "testnet")
+        for p in (mock.patch.object(cli, "FUNDING",
+                                    os.path.join(tempfile.mkdtemp(), "no-funding.json")),
+                  mock.patch.object(sys, "argv", list(sys.argv))):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def recover(self, d, to=None):
+        """Run the command against descriptor `d`; return the destination
+        each recovery module was handed, or the refusal."""
+        from wallet.tn10 import recover
+        from wallet.v2 import tn10 as v2mod
+        got = {}
+
+        def v1_main():
+            import sys
+            got["v1"] = sys.argv[sys.argv.index("--to") + 1]
+
+        def v2_recover(a):
+            got["v2"] = a.dest
+
+        err = io.StringIO()
+        with self.mock.patch.object(self.cli, "find_vault", return_value=("t", "unused", d)), \
+                self.mock.patch.object(recover, "main", v1_main), \
+                self.mock.patch.object(v2mod, "cmd_recover", v2_recover), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            try:
+                self.cli.cmd_vault_recover(self.cli.ns(name="t", to=to, yes=False))
+            except SystemExit:
+                got["refused"] = err.getvalue()
+        return got
+
+    def test_v1_bound_recovers_without_a_funding_wallet(self):
+        d = {"recovery_hash_hex": "44" * 32, "recovery_address": self.pinned}
+        self.assertEqual(self.recover(d), {"v1": self.pinned})
+
+    def test_v2_bound_recovers_without_a_funding_wallet(self):
+        d = {"recovery_hashes_hex": ["44" * 32] * 3, "recovery_m": 2,
+             "recovery_address": self.pinned}
+        self.assertEqual(self.recover(d), {"v2": self.pinned})
+
+    def test_an_unbound_vault_asks_for_a_destination(self):
+        got = self.recover({"recovery_hash_hex": "44" * 32})
+        self.assertIn("--to", got["refused"])
+        self.assertNotIn("v1", got)
 
 
 if __name__ == "__main__":

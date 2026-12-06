@@ -33,9 +33,11 @@ $PY wallet/gen_token_spend_fixture.py "$T/fixture_token.rs"
 $PY wallet/v2/gen_v2_fixture.py "$T/fixture_v2.rs"
 $PY wallet/gen_pathb_fixture.py "$T/fixture_pathb.rs"
 $PY wallet/v2/gen_staging_fixture.py "$T/fixture_staging.rs"
+cp wallet/conformance/slh_vault_conformance.rs "$T/"
+$PY wallet/slh/gen_conformance_fixture.py "$T"
 
 tests="token_spend_conformance sighash_conformance pqvault_v2_conformance pathb_bound_conformance"
-tests="$tests staging_bound_conformance"
+tests="$tests staging_bound_conformance slh_vault_conformance"
 skipped=""
 
 if [ -n "$E2E" ]; then
